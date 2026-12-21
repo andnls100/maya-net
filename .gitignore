@@ -77,3 +77,9 @@ build-vision.bat
 /maya-nightly-*.tokens.json
 /data/golden/
 bench/qwen4moe/
+
+# local machine artifacts: coredumps, notebook checkpoints, calibration output, local tool config
+/core.*
+.ipynb_checkpoints/
+/data/glm-cpu-cal.txt
+/opencode.json

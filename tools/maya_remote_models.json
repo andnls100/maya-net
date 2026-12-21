@@ -1,0 +1,22 @@
+{
+  "inkling-2-mini": {
+    "setup_model": "inkling-2-mini",
+    "dir_flag": "--model-dir",
+    "config": "maya-inkling-2-mini.json",
+    "setup_args": [
+      "--context", "32768",
+      "--no-vision",
+      "--drafting", "off",
+      "--ablation", "off"
+    ],
+    "files": [
+      {
+        "repo": "peasantsmith/Inkling-2-Mini-Maya-GGUF",
+        "revision": "f5bef914e8098c2f9920f59050c80ea3f17a54a4",
+        "path": "Maya-L/Inkling-2-Mini-Maya-L-NVFP4.gguf",
+        "size": 17629759680,
+        "sha256": null
+      }
+    ]
+  }
+}
