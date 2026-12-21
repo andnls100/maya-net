@@ -288,7 +288,8 @@ def _fetch_hf_metadata(entry, token):
         url += "&path=" + urllib.request.quote(directory)
     req = urllib.request.Request(url)
     req.add_header("User-Agent", USER_AGENT)
-    req.add_header("Authorization", f"Bearer {token}")
+    if token:
+        req.add_header("Authorization", f"Bearer {token}")
     with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT) as resp:
         items = json.loads(resp.read().decode("utf-8"))
     for item in items:
@@ -915,7 +916,7 @@ def main(argv=None):
     profile = load_profile(name)
     token = os.environ.get("HF_TOKEN", "").strip() or None
     if token is None and not dry_run:
-        raise RemoteError("HF_TOKEN is not set (export HF_TOKEN=<token>)")
+        print("[maya-remote] HF_TOKEN not set: downloading anonymously (public repos only)")
     specs = [dict(file_info(entry, token), token=token)
              for entry in profile["files"]]
     parts = check_memory(sum(s["size"] for s in specs))
