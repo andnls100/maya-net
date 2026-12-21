@@ -1,0 +1,654 @@
+========== 1. 版本信息 ==========
+83f43b71fd85cf6a8bfa7590293d7ebe3063ff13
+?? .ipynb_checkpoints/
+?? data/glm-cpu-cal.txt
+
+========== 2. 启动日志关键字所在源码 ==========
+/root/private_data/maya/project-maya-l20/src/core/glm_cpu_bench.cpp:24:// the same DRAM reads, k times the dots (row4 runs only at k = 1).  The engine interleaves its RAM tier over the NUMA
+/root/private_data/maya/project-maya-l20/src/core/glm_memory.hpp:226:// The room a RAM tier keeps pinnable above it under a pinning cap (Windows).  `cap`: the bytes pinned under the cap
+/root/private_data/maya/project-maya-l20/src/core/glm_memory.hpp:245:// cap is measured before the pool fills the card, the RAM tier is sized under it, and nothing pinned after the pool
+/root/private_data/maya/project-maya-l20/src/core/glm_memory.hpp:272:// ... and whether a RAM tier's plan (`need`: its bytes and the room kept above it) passes that budget: the cap is then
+/root/private_data/maya/project-maya-l20/src/core/glm_memory.hpp:278:// A RAM tier class's slots under a pinning cap: `left` more pins, `keep` stays pinnable above the tier, `planned` the
+/root/private_data/maya/project-maya-l20/src/core/glm_memory.hpp:286:// The shared GPU memory a Windows APU's RAM tier leaves free above it and what is pinned after it (glm_fast_path's
+/root/private_data/maya/project-maya-l20/src/core/glm_memory.hpp:297:// An expert demoted at the last boundary (fast_boundary step 3) has no table entry until its copy to the RAM tier
+/root/private_data/maya/project-maya-l20/src/core/glm_tier_numa.hpp:114:/// Whether layer il's RAM tier is split (the lane check and other unified-only debug paths step aside).
+/root/private_data/maya/project-maya-l20/src/core/remote_experts.cpp:240:        if (mapped == nullptr && !check(cudaHostGetDevicePointer(&mapped, host, 0), "map RAM tier", err, device))
+/root/private_data/maya/project-maya-l20/src/core/remote_experts.cpp:400:        if (!s.device) { err = "GLM expert helper: expert outside the mapped RAM tier"; return false; }
+/root/private_data/maya/project-maya-l20/src/core/remote_experts.cpp:1484:    // every region must lie in a shared block (the RAM tier the link allocated): the helper reads them in place
+/root/private_data/maya/project-maya-l20/src/core/remote_experts.cpp:1556:    integrated_ = true;   // (it reads the shared RAM tier in place: the integrated helper's ownership rules)
+/root/private_data/maya/project-maya-l20/src/core/remote_experts.cpp:1560:    std::fprintf(stderr, "glm helper link: started %s (pid %d) over %.2f GB of shared RAM tier\n", exe, child_, gb);
+/root/private_data/maya/project-maya-l20/src/core/remote_experts.cpp:1581:    // A DISCRETE helper GPU (a Radeon card beside the lead, not an APU's graphics): it cannot read the shared RAM tier
+/root/private_data/maya/project-maya-l20/src/core/remote_experts.cpp:2230:            err = "GLM expert helper: a prompt expert outside the shared RAM tier";
+/root/private_data/maya/project-maya-l20/src/core/remote_experts.cpp:2535:            err = "GLM expert helper: a prompt expert outside the shared RAM tier";
+/root/private_data/maya/project-maya-l20/src/core/session.cpp:688:        // there is no VRAM tier or nothing is resident, which is every layer until the cache warms.
+/root/private_data/maya/project-maya-l20/src/core/expert_source.cpp:119:                err = "FileExpertSource: the primary and additional GPU expert tiers overlap";
+/root/private_data/maya/project-maya-l20/src/core/expert_source.cpp:1989:    if (!refused.empty()) note_ += "; the OS refused larger RAM tiers (" + refused + ")";
+/root/private_data/maya/project-maya-l20/src/core/expert_source.cpp:2046:    // the routed experts no RAM tier holds: their three slices are queued for reading now, while the pool
+/root/private_data/maya/project-maya-l20/src/core/glm_fast_state.hpp:629:    //      on its FFN input; the disk-only experts among them are read into the RAM tier by the reader threads while
+/root/private_data/maya/project-maya-l20/src/core/glm_fast_state.hpp:743:    std::shared_ptr<glmtier::TierState> tier;   // glm-dsa B8.2-B8.4: segmented / node-split RAM tier (null: Maya's)
+/root/private_data/maya/project-maya-l20/src/core/glm_fast_state.hpp:744:    // ---- the VRAM tier: per-layer partitions.  A slot is FREE, RESIDENT (in tab), a SPARE (handed to the
+/root/private_data/maya/project-maya-l20/src/core/glm_fast_state.hpp:746:    //      is being demoted to the RAM tier by a D2H; it becomes free when that copy lands).
+/root/private_data/maya/project-maya-l20/src/core/glm_fast_state.hpp:825:    // With one expert elsewhere (the RAM tier, disk, on its way between tiers) that no longer holds: the groups have 4
+/root/private_data/maya/project-maya-l20/src/core/glm_fast_state.hpp:854:    // ---- the RAM tier: pinned host slots per blob size class, holding experts that are NOT in VRAM
+/root/private_data/maya/project-maya-l20/src/core/glm_fast_state.hpp:1176:    bool ram_resident = false;   // MAYA_GLM_RAM_RESIDENT=1 / --glm-ram-resident: the RAM tier holds EVERY expert
+/root/private_data/maya/project-maya-l20/src/core/glm_helper_link.cpp:47:    std::fprintf(stderr, "glm helper link: RAM tier block %.2f GB in shared memory (fd %d)\n", bytes / 1073741824.0, fd);
+/root/private_data/maya/project-maya-l20/src/core/glm_pack_test.cpp:77:    // GLM_TEST_WARM=N: run the sequence N times first (then reset) - the fast path's expert tiers fill, so the
+/root/private_data/maya/project-maya-l20/src/ik2/ik2_tier.hpp:1:// maya-ik2's offload path: the order the VRAM tier takes the experts in, and the decode mode's estimate (no GPU here,
+/root/private_data/maya/project-maya-l20/src/kernels/cpu/exl3_cpu.cpp:430:// (`_copy_repacked`); here the regrouping costs a few register ops a tile and the RAM tier and the GPUs keep the
+/root/private_data/maya/project-maya-l20/src/metal/glm_metal_load.cpp:452:        // and no more than this Mac has free now, less a headroom (MAYA_GLM_RAM_HEADROOM_GB, default 6, as for the CUDA engine's RAM tier): unified memory
+/root/private_data/maya/project-maya-l20/src/qwen4moe/gpu/q4a_mm.h:60:    const uint8_t * const *    experts       = nullptr;  // expert tiers: device table [n_expert], nullptr = not resident
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_dev.h:47:    host_mapped,  // host memory the device reads directly (an integrated GPU's weights that do not fit, the RAM tier)
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_dev_tiers.cpp:31:constexpr uint64_t k_chunk = 1ull << 30;    // pinned chunks of the RAM tier and the ring, at most
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_dev_tiers.cpp:537:    // pass 2: the experts in hot order within the budget; the RAM tier within the pin budget, less the drive tier's
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_dev_tiers.cpp:538:    // ring when experts are left to the drive (q4_expert_tiers pins the ring before the RAM tier can be short of it)
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_dev_tiers.cpp:561:    uint64_t want = o;  // the RAM tier the options and knobs allow
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_dev_tiers.cpp:718:    // Pass 2: experts in hot order within per-device VRAM budgets; overflow to global RAM tier then file.
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_dev_tiers.cpp:822:    // the RAM tier: the plan's RAM experts in hot order, packed into pinned mapped chunks; past what can be pinned,
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_dev_tiers.cpp:858:    // and full cached CPU bandwidth, so it stays on the standard pinned RAM tier unless MAYA_Q4_WSL2_UNPIN=1 is set.
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_dev_tiers.cpp:865:    std::vector<std::pair<uint8_t *, uint64_t>> chunks;  // the RAM tier's chunks, in hot order
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_dev_tiers.cpp:1011:    // the RAM tier's copies from the mapped file, and its table entries
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_dev_tiers.h:129:    uint64_t                 ram_experts = 0;  // the RAM tier's budget given to the plan
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_dev_tiers.h:132:    uint64_t                 ring        = 0;  // of it, kept for the drive tier's ring (before the RAM tier)
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_dev_tiers.h:187:    // RAM tier's coldest chunks are given back to the drive tier until it can), and the device tables are written.
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_dev_tiers.h:209:    // the plan (q4w_tensor::lane_dtable), kept equal to the first but with the RAM tier's entries empty. A step
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_dev_tiers.h:294:    uint64_t ram_bytes() const { return ram_bytes_; }    // the RAM tier's pinned bytes
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_dev_tiers.h:314:        void *                      lane_dtable = nullptr;  // the same with the RAM tier's entries empty (FITQ)
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_dev_tiers.h:316:        std::vector<const uint8_t *> host_addr;  // WSL2 unpinned RAM tier: host address (empty on other OSes)
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_dev_weights.cpp:838:    // Pass 1: fill each device's VRAM room in hot order; Pass 2: fill the global RAM tier in hot order, rest to file.
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_os.h:234:                                          // false when it reported nothing, and RAM tiers then go by ram_total. The
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_os.h:271:// memory cgroup's room when it has a limit. What RAM tiers are sized from.
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_serve.h:96:    // INFO path: where the weights are read from, as on the engines that have expert tiers - the CPU path reads
+/root/private_data/maya/project-maya-l20/src/qwen4moe/metal/q4m_ctx.h:14://   - alloc(host_mapped) is not offered (q4::error): the RAM tier needs one address for host and device, and on
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_dev_backend.cpp:4629:    // A routed expert the plan left in the RAM tier can reach a step two ways: the device reads its weights from host
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_dev_forward.h:121:// The host's side of a step for the routed FITQ experts the RAM tier holds (q4_dev_lane_fitq.h; design 6.2). With
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_dev_weights.h:48:    ram,   // host memory (the RAM tier): the CPU lane computes it, or the copy queue brings it to a VRAM slot
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_dev_weights.h:121:    bool                    experts = false;     // a 3-D routed expert tensor (per-expert tiers of its layer)
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_dev_weights.h:156:    uint64_t              ram_experts = UINT64_MAX;  // bytes of routed experts the RAM tier may hold (the rest: file)
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_dev_weights.h:194:    uint64_t                ram_bytes  = 0;  // routed experts in the RAM tier
+/root/private_data/maya/project-maya-l20/src/ds4/ds4_model.hpp:150:    int64_t ram_experts = 0, ram_moves = 0;   // CPU-lane experts read from the RAM tier; experts moved into it
+/root/private_data/maya/project-maya-l20/src/ds4/ds4_pcie.hpp:83:/// no pick can be cold (every expert of the class is in VRAM or in the RAM tier: --mmap-experts off, or auto with
+/root/private_data/maya/project-maya-l20/src/ds4/ds4_main.cpp:852:            std::_Exit(3);   // (not abort(): a core dump of the pinned expert tiers takes minutes)
+/root/private_data/maya/project-maya-l20/src/ds4/ds4_main.cpp:918:        std::_Exit(m.pool_lost() ? 4 : 3);   // (not abort(): a core dump of the pinned expert tiers takes minutes)
+/root/private_data/maya/project-maya-l20/src/nemochonk/nc_serve.h:97:    // INFO path: where the weights are read from, as on the engines that have expert tiers - the CPU path reads
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:247:    /// #477 (--serve, opt-in): where to save what the expert tiers learned, as a profile `--expert-profile` reads
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:268:    /// Plan v0.3 P4: `--expert-cache auto` sizes the VRAM tier from what is free after the weights, the session
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:315:    /// the VRAM tier in place of the least-routed resident ones (decayed counts).  0 = static residency.
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:402:                 "  --glm-ram-resident   the pinned RAM tier holds every expert VRAM does not, and nothing is evicted\n"
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:511:                 "  --expert-profile P   R4.2e: pre-load the VRAM tier from a `profile.bin` (see\n"
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:513:                 "  --expert-profile-save P  --serve, #477 (--glm-pack): save what the expert tiers learned (the\n"
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:832:            // pinned expert tiers takes minutes - the stall report above already says where it stopped
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:1149:        // INFO facts for the server's Monitor tab (strata app): the expert tiers this engine runs with
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:3872:        maya::core::Glm5Model::FastStats st_a, st_b;   // the expert tiers over each timed phase
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:4397:    // #477 --expert-profile-save: what the expert tiers learned, every --expert-profile-save-every minutes before the
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:5528:            std::fprintf(stderr, "maya generate: reading the model's expert shape from %s: %s\n",
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:5843:        std::fprintf(stderr, "maya generate: %s (the RAM tier is chosen once the GPUs hold theirs)\n",
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:6101:                // cuBLAS and staging state, the verify window ~90 MiB, the host-registered expert tiers' tables ~110 MiB)
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:6446:        // v1.1.32: the RAM tier - the experts no GPU holds, the profile's hottest first, then the rest
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:6473:        mem_mark("the experts' RAM tier");
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:7118:    // The weights, the expert arena and the VRAM tier load once; then requests arrive on stdin, one per line,
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:7527:        // the VRAM tier follows the conversation (the same rule as the speculative loop below)
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:7727:                        // (the RAM the experts take: with them read from the GGUF, the RAM tier's - sized to fit)
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:7731:            // (v1.1.32) the expert tiers, as the GLM engine's INFO names them: the Monitor's "where the experts live"
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:7940:            // tuning keys (setup's calibration measures settings without restarting the engine): the PCIe share of
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:8467:            // (the Monitor's "where the experts live": every routed expert in GB, and the RAM tier's share)
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:9297:        // Plan v0.3 P6: the VRAM tier follows the conversation.  Candidates are missing experts routed at least
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:9552:            std::printf("%-24s %lld experts swapped into the VRAM tier (every %d rounds, %.3f ms/round)\n", "adaptive tier",
+/root/private_data/maya/project-maya-l20/src/program/glm_helper_server.cpp:2:// The lead engine starts it with the memfds of its control block and its shared RAM tier; this program maps them,
+/root/private_data/maya/project-maya-l20/src/program/glm_helper_server.cpp:236:            std::fprintf(stderr, "maya-glm-helper: the RAM tier registered whole (its pieces did not map back to back)\n");
+/root/private_data/maya/project-maya-l20/src/program/glm_helper_server.cpp:291:    std::fprintf(stderr, "maya-glm-helper: GPU %d (%s) mapped %.2f GB of the lead's RAM tier in %.1f s\n", dev, prop.name,
+/root/private_data/maya/project-maya-l20/src/program/glm_helper_server.cpp:339:            c->d = ok && h.integrated() ? 1 : 0;   // (0: a discrete card - the lead keeps the RAM tier, see open_link)
+/root/private_data/maya/project-maya-l20/src/program/glm_helper_server.cpp:398:            if (p == nullptr) err = "an expert outside the shared RAM tier";
+/root/private_data/maya/project-maya-l20/src/program/glm_helper_server.cpp:404:            if (p == nullptr) err = "a replacement outside the shared RAM tier";
+/root/private_data/maya/project-maya-l20/tests/glm_dsa/glm_dsa_pack_fast_test.cpp:150:    // the RAM tier holds experts only where the pool cannot: the capped pool (a complete one holds every expert of
+/root/private_data/maya/project-maya-l20/tests/glm_dsa/glm_dsa_pack_fast_test.cpp:206:        check(d1.vram > 0 && d1.ram > 0, what + ": experts in both tiers (the RAM tier's round-robin is covered)");
+/root/private_data/maya/project-maya-l20/tests/glm_dsa/glm_tier_lane_test.cpp:14://   4. Disk reads into the RAM tier (warm-up, misses, lookahead: fast_read_part's 4 KB-rounded chunks per role):
+/root/private_data/maya/project-maya-l20/tests/glm_dsa/glm_warm_seq_test.cpp:133:// RAM tier one expert per layer per round
+/root/private_data/maya/project-maya-l20/tests/glm_dsa/glmd_width_gpu_test.cpp:258:    // every expert in the RAM tier only (rtab), all 8 to the host: the device publishes x
+/root/private_data/maya/project-maya-l20/tests/ik2_tier_test.cpp:1:// maya-ik2's offload path: the order its VRAM tier takes the experts in (src/ik2/ik2_tier.hpp; no GPU).  Whole layers
+/root/private_data/maya/project-maya-l20/tests/hip/glm_expert_helper.cpp:79:// A layer split's two parts each open their own helper on the same device over their own RAM tier: the same key
+/root/private_data/maya/project-maya-l20/tests/hip/glm_expert_helper.cpp:179:// nothing: device memory, and pinned host memory as the RAM tier allocates it (cudaHostAlloc Portable), coherent and
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/gpu/test_backend.cpp:989:    // 16 KiB short: the routed experts that do not fit stay in RAM (expert tiers), never a refusal
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/gpu/test_backend.cpp:1015://   - Restore points (rp_take / seq_restore), verify window (window_keep), MTP draft_p, hybrid VRAM+RAM tiers
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/gpu/test_backend.cpp:1171:    // Hybrid VRAM + RAM tiers across 2 GPUs
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/gpu/test_decode.cpp:14://     views of the MTP block decoded too), expert tiers under a small budget, a layer split over two devices, and the
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/gpu/test_decode.cpp:1309:// expert tiers under a small budget, and a layer split over two devices
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/gpu/test_tiers.cpp:12://   ring     pinned memory short of the drive ring (a pin cap): the RAM tier's chunk goes back to the drive, the ring
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/gpu/test_tiers.cpp:302:    // the drive tier's ring is kept from the pin budget before the RAM tier, only when experts are left to the drive
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/gpu/test_tiers.cpp:320:// the RAM tier's chunk goes back to the drive tier and the ring is pinned; then every selected expert's table entry
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/gpu/test_tiers.cpp:341:    uint64_t ram = 0, slot = 0;  // the RAM tier's pinned bytes; one ring slot (one expert of every expert tensor)
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/gpu/test_tiers.cpp:354:        const uint64_t  cap = ram + slot / 2;  // the RAM tier fits, then the ring does not
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/gpu/test_reserve.cpp:16:// allocations on demand; no other part of the path is stubbed, so the plan, the upload, the expert tiers, the state,
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/test_os.cpp:1215:    // a system that reports no available figure: RAM tiers go by the total
+/root/private_data/maya/project-maya-l20/tests/glm_memory_test.cpp:260:        // #924: the room kept above the RAM tier at a pinning cap.  NVIDIA (or any non-AMD-Windows host): 512 MB
+/root/private_data/maya/project-maya-l20/tests/win_pin_plan_test.cpp:3:// with the figures the reporters' logs gave (#1366: GLM's automatic RAM tier on an RTX 3090 under Windows 10; #1378:
+/root/private_data/maya/project-maya-l20/tests/win_pin_plan_test.cpp:4:// maya-ik2's experts outside the VRAM tier), and a card that takes no allocation after a refusal is pretended too.
+/root/private_data/maya/project-maya-l20/tests/win_pin_plan_test.cpp:40:// GLM's automatic RAM tier as glm_fast_path.cu sizes it on Windows with an NVIDIA card: one class of `stride`-byte
+/root/private_data/maya/project-maya-l20/include/maya/kernels/cpu/pool.hpp:122:    /// the case once the VRAM tier takes half of them - `run` leaves cores idle and each expert streams at one
+/root/private_data/maya/project-maya-l20/include/maya/kernels/cpu/expert_layout.hpp:6:// expert blob - the arena, the VRAM tier, the prompt path, the CPU pool, the GPU window - asks this table.
+/root/private_data/maya/project-maya-l20/include/maya/kernels/glm_fast.hpp:299:// else rtab[key] != 0 -> resident in the pinned RAM tier: the fetch kernel pulls it over PCIe (11.5 GB/s,
+/root/private_data/maya/project-maya-l20/include/maya/kernels/glm_fast.hpp:378:    unsigned int fetch_mask;     // experts fetched from the RAM tier
+/root/private_data/maya/project-maya-l20/include/maya/kernels/glm_fast.hpp:463:/// token).  So none of them may leave a lasting trace in the expert tiers before the window is committed: their CPU-lane
+/root/private_data/maya/project-maya-l20/include/maya/kernels/glm_fast.hpp:549:/// Copies every planned expert with a fetch source from the RAM tier (host-mapped) into its VRAM slot.
+/root/private_data/maya/project-maya-l20/include/maya/kernels/glmd_random_route.hpp:5:// misses the VRAM pool and the RAM tier as often as uniform routing does, independent of the prompt corpus: a
+/root/private_data/maya/project-maya-l20/include/maya/prefill/moe_fused_rdna4.hpp:16:    // experts that do not lie a stride apart (a linked helper's, in place in the shared RAM tier): expert e's bytes
+/root/private_data/maya/project-maya-l20/include/maya/prefill/prefill.hpp:8:// VRAM tier, the others streamed from the host arena through a pinned ring on a copy stream.
+/root/private_data/maya/project-maya-l20/include/maya/prefill/prefill.hpp:33:    int64_t experts_resident = 0;   ///< expert-layer groups served from the VRAM tier
+/root/private_data/maya/project-maya-l20/include/maya/sycl_compat/glm/maya_glm_sycl.h:240:// ---- Windows: the RAM tier's "pinned" memory is USM host memory, which the driver makes resident for the card at
+/root/private_data/maya/project-maya-l20/include/maya/sycl_compat/glm/maya_glm_sycl.h:359:// their planned slots: the RAM tier's by their host address (the route wrote it to fetch_src), the drive's from where
+/root/private_data/maya/project-maya-l20/include/maya/sycl_compat/glm/maya_glm_sycl.h:363:// itself as queue copies (12 - 13 GiB/s): the RAM tier's at once - they run while the host waits for the drive -,
+/root/private_data/maya/project-maya-l20/include/maya/sycl_compat/glm/maya_glm_sycl.h:397:// ---- the RAM tier in ordinary memory.  The engine pins its RAM tier (cudaHostAlloc); here that is memory the card's
+/root/private_data/maya/project-maya-l20/include/maya/core/expert_source.hpp:270:    /// which the driver uses to swap the most-routed missing experts into the VRAM tier between rounds.
+/root/private_data/maya/project-maya-l20/include/maya/core/expert_source.hpp:518:    /// the experts the GPU computes alone.  Without it every routed expert the RAM tier does not hold is staged.
+/root/private_data/maya/project-maya-l20/include/maya/core/expert_source.hpp:520:    /// Experts assembled from the mapping since open (ring fills; the misses no RAM tier held).
+/root/private_data/maya/project-maya-l20/include/maya/core/glm_heat_evict.hpp:1:// include/maya/core/glm_heat_evict.hpp - glm-dsa B15.8: heat-decay expert promotion / eviction for the VRAM tier,
+/root/private_data/maya/project-maya-l20/include/maya/core/glm_model.hpp:468:    // parallel split load: parts take the RAM budget in part order, then pin their RAM tiers in part order too
+/root/private_data/maya/project-maya-l20/include/maya/core/glm_model.hpp:734:    int64_t ram_budget_ = -1;                              // bytes of pinned RAM tier for this half (-1: derive)
+/root/private_data/maya/project-maya-l20/include/maya/core/hit_hook.hpp:38:/// A null `HitFn` means "no VRAM tier" - the default, and what every caller had before R4.
+/root/private_data/maya/project-maya-l20/include/maya/core/glm_helper_link.hpp:3:// build on an NVIDIA card) keeps the trunk; its RAM tier lives in shared memory (memfd) that the helper program (e.g.
+/root/private_data/maya/project-maya-l20/include/maya/core/glm_warm_seq.hpp:5:// the experts in.  Maya streams them in slot order - each layer's VRAM slots, then the RAM tier round-robin over the
+/root/private_data/maya/project-maya-l20/include/maya/core/session.hpp:301:/// A null pointer means "no VRAM tier" - the default, and what every caller had before R4.
+/root/private_data/maya/project-maya-l20/include/maya/core/win_pin_plan.hpp:3:// Used by the GLM engine's automatic RAM tier (#1366) and maya-ik2's experts outside the VRAM tier (#1378), both only
+
+========== 3. Expert 初始化相关源码 ==========
+/root/private_data/maya/project-maya-l20/src/core/concurrent_main.cpp:13:// The CPU side is a READ LOOP over the same pinned arena rather than the real VNNI kernel, and that is
+/root/private_data/maya/project-maya-l20/src/core/concurrent_main.cpp:16:#include "maya/core/pinned.hpp"
+/root/private_data/maya/project-maya-l20/src/core/concurrent_main.cpp:93:    std::printf("arena %.2f GiB pinned; %d CPU threads; %d GPU roles\n",
+/root/private_data/maya/project-maya-l20/src/core/glm_cpu_bench.cpp:24:// the same DRAM reads, k times the dots (row4 runs only at k = 1).  The engine interleaves its RAM tier over the NUMA
+/root/private_data/maya/project-maya-l20/src/core/glm_cpu_bench.cpp:25:// nodes and leaves its pool unpinned, so run it the same way, e.g. on the test PC with the first IQ1_S gate/up layer:
+/root/private_data/maya/project-maya-l20/src/core/glm_memory.hpp:59:// All inputs are bytes. On an APU the GPU pool and pinned host allocations spend
+/root/private_data/maya/project-maya-l20/src/core/glm_memory.hpp:61:inline size_t expert_pool_budget(bool unified, size_t device_free, size_t ram_available,
+/root/private_data/maya/project-maya-l20/src/core/glm_memory.hpp:68:// The VRAM kept free beside a discrete card's expert pool: the reserve, except on a small card where the default
+/root/private_data/maya/project-maya-l20/src/core/glm_memory.hpp:78:// What the "no room for the expert pool" error says about a reserve set by hand (#899): a smaller one is named only
+/root/private_data/maya/project-maya-l20/src/core/glm_memory.hpp:160:// The expert pool's budget within what Windows can still commit (commit_avail) beside that margin - never below its
+/root/private_data/maya/project-maya-l20/src/core/glm_memory.hpp:177:// The slots the warm-up fills: every expert where a unified pool holds them all, else all but the spares - and never
+/root/private_data/maya/project-maya-l20/src/core/glm_memory.hpp:178:// more than there are experts (a complete pool has more slots than experts: the warm-up's order lists each once)
+/root/private_data/maya/project-maya-l20/src/core/glm_memory.hpp:179:inline int warm_pool_slots(bool unified, int slots, int experts, int spares) {
+/root/private_data/maya/project-maya-l20/src/core/glm_memory.hpp:226:// The room a RAM tier keeps pinnable above it under a pinning cap (Windows).  `cap`: the bytes pinned under the cap
+/root/private_data/maya/project-maya-l20/src/core/glm_memory.hpp:227:// plus what more pinned when it was measured (before that: what the tier holds so far).  512 MB by default - the
+/root/private_data/maya/project-maya-l20/src/core/glm_memory.hpp:229:// A discrete AMD card under Windows (HIP) failed its start with the tier 512 MB under the cap ("the warmed expert
+/root/private_data/maya/project-maya-l20/src/core/glm_memory.hpp:241:// Whether the pinning cap is measured before the expert pool (#924, #1035).  On Windows with a discrete Radeon (HIP),
+/root/private_data/maya/project-maya-l20/src/core/glm_memory.hpp:245:// cap is measured before the pool fills the card, the RAM tier is sized under it, and nothing pinned after the pool
+/root/private_data/maya/project-maya-l20/src/core/glm_memory.hpp:255:// What more pins now under a cap measured earlier: what more pinned then, less what was pinned since (never below 0)
+/root/private_data/maya/project-maya-l20/src/core/glm_memory.hpp:256:inline int64_t pin_left_since(int64_t measured_more, int64_t pinned_since) {
+/root/private_data/maya/project-maya-l20/src/core/glm_memory.hpp:257:    return std::max<int64_t>(0, measured_more - std::max<int64_t>(0, pinned_since));
+/root/private_data/maya/project-maya-l20/src/core/glm_memory.hpp:261:// budget left (DXGI NON_LOCAL: Budget less CurrentUsage, which counts every pinned byte - an RTX 3050 under Windows 11
+/root/private_data/maya/project-maya-l20/src/core/glm_memory.hpp:262:// pinned 46.75 GB in 1 GB / 256 MB pieces and was refused the next 256 MB with 0.15 GB of it left).  So a probe stops
+/root/private_data/maya/project-maya-l20/src/core/glm_memory.hpp:272:// ... and whether a RAM tier's plan (`need`: its bytes and the room kept above it) passes that budget: the cap is then
+/root/private_data/maya/project-maya-l20/src/core/glm_memory.hpp:278:// A RAM tier class's slots under a pinning cap: `left` more pins, `keep` stays pinnable above the tier, `planned` the
+/root/private_data/maya/project-maya-l20/src/core/glm_memory.hpp:286:// The shared GPU memory a Windows APU's RAM tier leaves free above it and what is pinned after it (glm_fast_path's
+/root/private_data/maya/project-maya-l20/src/core/glm_memory.hpp:289:// its start with the tier 0.96 GB under the limit - the same "warmed expert tables did not upload (unspecified launch
+/root/private_data/maya/project-maya-l20/src/core/glm_memory.hpp:297:// An expert demoted at the last boundary (fast_boundary step 3) has no table entry until its copy to the RAM tier
+/root/private_data/maya/project-maya-l20/src/core/glm_pool_classes.cpp:1:// src/core/glm_pool_classes.cpp - glm-dsa B3.7: the slow-path expert pool's size classes (glm_pool_classes.hpp).
+/root/private_data/maya/project-maya-l20/src/core/glm_prefill_dsa.hpp:120:/// emb_host: Tv rows of the next tokens' embeddings in pinned host memory (the prompt path's emb_h).
+/root/private_data/maya/project-maya-l20/src/core/glm_state_layout.cpp:106:    // lives in pinned RAM (kv_stream_setup).  L1-6 glm-dsa: the latent AND k_pe hold lat_rows slots (one residency map
+/root/private_data/maya/project-maya-l20/src/core/glm_tier_numa.hpp:9://                  2 MB blocks cover it (MAYA_GLM_THP), faulted in by node-pinned threads (2 MB strides in parallel
+/root/private_data/maya/project-maya-l20/src/core/glm_tier_numa.hpp:10://                  with huge pages, else one thread per segment) and cudaHostRegister-ed - one thread per NUMA node, so
+/root/private_data/maya/project-maya-l20/src/core/glm_tier_numa.hpp:23://   lane_pools     B8.3 (MAYA_GLM_CPU_SHARED=socket) and B8.4 (node-split): the CPU lane's per-node pinned pools.
+/root/private_data/maya/project-maya-l20/src/core/glm_tier_numa.hpp:43:/// One RAM class pinned by pin_class.
+/root/private_data/maya/project-maya-l20/src/core/glm_tier_numa.hpp:45:    bool ours = false;           ///< pinned here (else Maya's numa_pinned / cudaHostAlloc, untouched)
+/root/private_data/maya/project-maya-l20/src/core/glm_tier_numa.hpp:50:    int n = 0;                   ///< slots pinned
+/root/private_data/maya/project-maya-l20/src/core/glm_tier_numa.hpp:98:/// Frees a class pin_class pinned; false when it was not one of ours.
+/root/private_data/maya/project-maya-l20/src/core/glm_tier_numa.hpp:114:/// Whether layer il's RAM tier is split (the lane check and other unified-only debug paths step aside).
+/root/private_data/maya/project-maya-l20/src/core/glm_tier_numa.hpp:129:/// (made here when no class was pinned) so every part of the load on that node gets the same NodeLane and pool.
+/root/private_data/maya/project-maya-l20/src/core/overlap_main.cpp:12:#include "maya/core/pinned.hpp"
+/root/private_data/maya/project-maya-l20/src/core/overlap_main.cpp:68:    // host side: `experts` blobs read into a pinned arena, and the S2 planes the GEMV will read
+/root/private_data/maya/project-maya-l20/src/core/remote_experts.cpp:50:// Small enough to copy as one pinned buffer per layer. The kernels read the
+/root/private_data/maya/project-maya-l20/src/core/remote_experts.cpp:240:        if (mapped == nullptr && !check(cudaHostGetDevicePointer(&mapped, host, 0), "map RAM tier", err, device))
+/root/private_data/maya/project-maya-l20/src/core/remote_experts.cpp:267:    // memory as its own, so the input, the plan and the result stay in one mapped pinned block
+/root/private_data/maya/project-maya-l20/src/core/remote_experts.cpp:272:        if (!check(cudaHostAlloc(&block, 2 * xb + 8 * sizeof(unsigned long long) + 8 * sizeof(float),
+/root/private_data/maya/project-maya-l20/src/core/remote_experts.cpp:273:                                 cudaHostAllocPortable | cudaHostAllocMapped), "helper zero-copy block", err, device))
+/root/private_data/maya/project-maya-l20/src/core/remote_experts.cpp:290:    // the window call (win_run; glm_helper_link.hpp kComputeWin): kWinTokens tokens' rows and plans in mapped pinned
+/root/private_data/maya/project-maya-l20/src/core/remote_experts.cpp:298:        if (cudaHostAlloc(&blk, zb, cudaHostAllocPortable | cudaHostAllocMapped) == cudaSuccess &&
+/root/private_data/maya/project-maya-l20/src/core/remote_experts.cpp:319:            if (cudaHostAlloc(&ph, xb, cudaHostAllocPortable | cudaHostAllocMapped) == cudaSuccess &&
+/root/private_data/maya/project-maya-l20/src/core/remote_experts.cpp:400:        if (!s.device) { err = "GLM expert helper: expert outside the mapped RAM tier"; return false; }
+/root/private_data/maya/project-maya-l20/src/core/remote_experts.cpp:691:        g_warm.sample(ms, win_pend_experts_);
+/root/private_data/maya/project-maya-l20/src/core/remote_experts.cpp:835:    g_warm.sample(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count(), experts);
+/root/private_data/maya/project-maya-l20/src/core/remote_experts.cpp:1484:    // every region must lie in a shared block (the RAM tier the link allocated): the helper reads them in place
+/root/private_data/maya/project-maya-l20/src/core/remote_experts.cpp:1527:                auto rc = cudaHostRegister(pf_, xb, cudaHostRegisterPortable | cudaHostRegisterMapped);
+/root/private_data/maya/project-maya-l20/src/core/remote_experts.cpp:1556:    integrated_ = true;   // (it reads the shared RAM tier in place: the integrated helper's ownership rules)
+/root/private_data/maya/project-maya-l20/src/core/remote_experts.cpp:1560:    std::fprintf(stderr, "glm helper link: started %s (pid %d) over %.2f GB of shared RAM tier\n", exe, child_, gb);
+/root/private_data/maya/project-maya-l20/src/core/remote_experts.cpp:1581:    // A DISCRETE helper GPU (a Radeon card beside the lead, not an APU's graphics): it cannot read the shared RAM tier
+/root/private_data/maya/project-maya-l20/src/core/remote_experts.cpp:1816:        check(cudaHostAlloc((void**) &h_x_, (size_t) CAP * H * sizeof(float), cudaHostAllocPortable | cudaHostAllocMapped), "input staging", err, device) &&
+/root/private_data/maya/project-maya-l20/src/core/remote_experts.cpp:1817:        check(cudaHostAlloc((void**) &h_out_, (size_t) CAP * H * sizeof(float), cudaHostAllocPortable | cudaHostAllocMapped), "result staging", err, device) &&
+/root/private_data/maya/project-maya-l20/src/core/remote_experts.cpp:1818:        check(cudaHostAlloc(&h_meta_, sizeof(RemoteMeta), cudaHostAllocPortable), "metadata staging", err, device) &&
+/root/private_data/maya/project-maya-l20/src/core/remote_experts.cpp:1826:    // Zero-copy: the helper reads its input from, and writes its compact rows into, the pinned host buffers
+/root/private_data/maya/project-maya-l20/src/core/remote_experts.cpp:1904:    // Private pinned buffers survive until this GPU has consumed them. The CPU
+/root/private_data/maya/project-maya-l20/src/core/remote_experts.cpp:2191:        if (!check(cudaHostAlloc(&bh, (size_t) 2 * (hlink::kPfMaxExperts + 8192) * sizeof(int32_t),
+/root/private_data/maya/project-maya-l20/src/core/remote_experts.cpp:2192:                                 cudaHostAllocPortable | cudaHostAllocMapped), "prompt bounds", err, device_) ||
+/root/private_data/maya/project-maya-l20/src/core/remote_experts.cpp:2230:            err = "GLM expert helper: a prompt expert outside the shared RAM tier";
+/root/private_data/maya/project-maya-l20/src/core/remote_experts.cpp:2314:            if (!check(cudaHostAlloc(&oh, (size_t) NB * sizeof(uint64_t) + (size_t) 2 * NB * sizeof(int32_t),
+/root/private_data/maya/project-maya-l20/src/core/remote_experts.cpp:2315:                                     cudaHostAllocPortable | cudaHostAllocMapped), "prompt offsets", err, device_) ||
+/root/private_data/maya/project-maya-l20/src/core/remote_experts.cpp:2535:            err = "GLM expert helper: a prompt expert outside the shared RAM tier";
+/root/private_data/maya/project-maya-l20/src/core/session.cpp:85:    // a layer whose pinned RAM could not be had (KV streaming's host copy) is half-built: going on would have the
+/root/private_data/maya/project-maya-l20/src/core/session.cpp:141:/// captured the SOURCE POINTER, not the value, and that is exactly why the buffers are pinned and fixed.
+/root/private_data/maya/project-maya-l20/src/core/session.cpp:493:    // MAPPED as well as pinned: the token graph's handoff kernel reads it through its device pointer.
+/root/private_data/maya/project-maya-l20/src/core/session.cpp:494:    if (cudaHostAlloc((void**) &y_miss, parts_bytes, cudaHostAllocMapped | cudaHostAllocPortable) != cudaSuccess) {
+/root/private_data/maya/project-maya-l20/src/core/session.cpp:495:        err = "SessionLoopScratch: cudaHostAlloc for the pool's staging failed";
+/root/private_data/maya/project-maya-l20/src/core/session.cpp:512:        pinned_core = maya::kernels::cpu::pin_current_thread(cores[0]);
+/root/private_data/maya/project-maya-l20/src/core/session.cpp:513:        pinned = true;
+/root/private_data/maya/project-maya-l20/src/core/session.cpp:520:    // caller's thread nailed to one core is worse than one that never pinned at all.
+/root/private_data/maya/project-maya-l20/src/core/session.cpp:521:    if (pinned) {
+/root/private_data/maya/project-maya-l20/src/core/session.cpp:522:        maya::kernels::cpu::restore_thread_affinity(pinned_core);
+/root/private_data/maya/project-maya-l20/src/core/session.cpp:523:        pinned = false;
+/root/private_data/maya/project-maya-l20/src/core/session.cpp:524:        pinned_core = -1;
+/root/private_data/maya/project-maya-l20/src/core/session.cpp:547:    // graph bakes the SOURCE POINTER, not the value - so the copy re-reads the pinned host buffers on every
+/root/private_data/maya/project-maya-l20/src/core/session.cpp:552:    // value, and that is exactly why the buffers are pinned and fixed."  `session_replay` calls `stage_token`;
+/root/private_data/maya/project-maya-l20/src/core/session.cpp:559:    // Everything this loop needs on the host - the pinned staging for the pool's answer, the doorbell probe
+/root/private_data/maya/project-maya-l20/src/core/session.cpp:587:    // pinned bounce buffer, SYNCHRONOUSLY, on this thread, and only then enqueues the transfer.  So the "async"
+/root/private_data/maya/project-maya-l20/src/core/session.cpp:589:    // doorbell's `h_x_f` is `cudaHostAlloc(Mapped)` for exactly this reason and this buffer is the same kind of
+/root/private_data/maya/project-maya-l20/src/core/session.cpp:632:        // VOLATILE, because the device writes this through mapped pinned memory and a cached host line would
+/root/private_data/maya/project-maya-l20/src/core/session.cpp:641:            // this driver, the device's write to mapped pinned memory becomes host-visible only when the driver
+/root/private_data/maya/project-maya-l20/src/core/session.cpp:688:        // there is no VRAM tier or nothing is resident, which is every layer until the cache warms.
+/root/private_data/maya/project-maya-l20/src/core/session.cpp:807:        err = "session_capture_token: the parts staging is not mapped pinned memory";
+/root/private_data/maya/project-maya-l20/src/core/expert_cache.cpp:384:    const cudaError_t status = cudaHostAlloc(&next, bytes, cudaHostAllocDefault);
+/root/private_data/maya/project-maya-l20/src/core/expert_source.cpp:6:#include "maya/core/pinned.hpp"
+/root/private_data/maya/project-maya-l20/src/core/expert_source.cpp:448:        if (complement_pinned_) (void) cudaFreeHost(complement_arena_);
+/root/private_data/maya/project-maya-l20/src/core/expert_source.cpp:456:    complement_pinned_ = false;
+/root/private_data/maya/project-maya-l20/src/core/expert_source.cpp:565:    if (complement_ready_) { err = "FileExpertSource: the cache complement is already pinned"; return false; }
+/root/private_data/maya/project-maya-l20/src/core/expert_source.cpp:612:                     (double) bytes / 1073741824.0, pin ? "mapped pinned" : "pageable resident");
+/root/private_data/maya/project-maya-l20/src/core/expert_source.cpp:615:            const cudaError_t allocated = cudaHostAlloc(&arena, (size_t) bytes,
+/root/private_data/maya/project-maya-l20/src/core/expert_source.cpp:616:                                                         cudaHostAllocMapped | cudaHostAllocPortable);
+/root/private_data/maya/project-maya-l20/src/core/expert_source.cpp:618:                err = std::string("FileExpertSource: mapped pinned complement allocation failed: ") +
+/root/private_data/maya/project-maya-l20/src/core/expert_source.cpp:629:                err = std::string("FileExpertSource: mapped pinned complement device alias failed: ") +
+/root/private_data/maya/project-maya-l20/src/core/expert_source.cpp:716:    complement_pinned_ = pin && bytes > 0;
+/root/private_data/maya/project-maya-l20/src/core/expert_source.cpp:718:    std::fprintf(stderr, "FileExpertSource: %s cache complement ready: resident %.2f GiB, pinned %.2f GiB\n",
+/root/private_data/maya/project-maya-l20/src/core/expert_source.cpp:719:                 complement_pinned_ ? "mapped pinned" : "pageable resident",
+/root/private_data/maya/project-maya-l20/src/core/expert_source.cpp:720:                 (double) resident_bytes() / 1073741824.0, (double) pinned_bytes() / 1073741824.0);
+/root/private_data/maya/project-maya-l20/src/core/expert_source.cpp:740:bool FileExpertSource::pinned(int64_t layer, int64_t expert) const {
+/root/private_data/maya/project-maya-l20/src/core/expert_source.cpp:741:    if (!complement_ready_ || !complement_pinned_ || complement_host_ == nullptr || layer < 0 || expert < 0 ||
+/root/private_data/maya/project-maya-l20/src/core/expert_source.cpp:748:    if (!pinned(layer, expert) || complement_device_ == nullptr) return nullptr;
+/root/private_data/maya/project-maya-l20/src/core/expert_source.cpp:755:void expert_pool_dispatch(void* user, const float* x_f, const int32_t* ids, const float* weights, int64_t n_embd,
+/root/private_data/maya/project-maya-l20/src/core/expert_source.cpp:782:    // Clause 1: rebuilt from `x_f` on EVERY call.  `x_f` is mapped pinned memory whose address never changes,
+/root/private_data/maya/project-maya-l20/src/core/expert_source.cpp:840:            // `y_miss` is a REUSED pinned buffer, so the row must be written, not merely skipped.
+/root/private_data/maya/project-maya-l20/src/core/expert_source.cpp:877:void expert_pool_dispatch_multi(ExpertDispatch& d, const float* x_f, const int32_t* ids, int64_t n_tok, int64_t k,
+/root/private_data/maya/project-maya-l20/src/core/expert_source.cpp:941:                        if (src != nullptr && d.src->pinned(d.layers, e)) {
+/root/private_data/maya/project-maya-l20/src/core/expert_source.cpp:1268:                             std::string& err, uint64_t max_pinned_bytes) {
+/root/private_data/maya/project-maya-l20/src/core/expert_source.cpp:1309:    PinnedArena* a = new PinnedArena(want + (uint64_t) blob, bounds, max_pinned_bytes);
+/root/private_data/maya/project-maya-l20/src/core/expert_source.cpp:1329:    pinned_bytes_ = a->registered_bytes;
+/root/private_data/maya/project-maya-l20/src/core/expert_source.cpp:1366:bool ArenaExpertSource::pinned(int64_t layer, int64_t expert) const {
+/root/private_data/maya/project-maya-l20/src/core/expert_source.cpp:1369:    return lay.blob_offset(layer, expert) + lay.blob_bytes(layer) <= pinned_bytes_;
+/root/private_data/maya/project-maya-l20/src/core/expert_source.cpp:1373:    if (dev_slice_.empty() || !pinned(layer, expert)) return nullptr;
+/root/private_data/maya/project-maya-l20/src/core/expert_source.cpp:1583:    resident_bytes_ = pinned_bytes_ = 0;
+/root/private_data/maya/project-maya-l20/src/core/expert_source.cpp:1845:                                     uint64_t max_pinned, int threads,
+/root/private_data/maya/project-maya-l20/src/core/expert_source.cpp:1902:        a = new PinnedArena(at + (uint64_t) lay.max_blob, bounds, max_pinned);
+/root/private_data/maya/project-maya-l20/src/core/expert_source.cpp:1977:    pinned_bytes_ = std::min(registered_bytes_, at);
+/root/private_data/maya/project-maya-l20/src/core/expert_source.cpp:1983:                  "%lld experts (%.2f GiB of %.2f) resident in RAM (%.2f GiB pinned), the rest read from the model "
+/root/private_data/maya/project-maya-l20/src/core/expert_source.cpp:1986:                  (double) pinned_bytes_ / 1073741824.0, (double) avail / 1073741824.0,
+/root/private_data/maya/project-maya-l20/src/core/expert_source.cpp:1989:    if (!refused.empty()) note_ += "; the OS refused larger RAM tiers (" + refused + ")";
+/root/private_data/maya/project-maya-l20/src/core/expert_source.cpp:2025:bool GgufExpertSource::pinned(int64_t layer, int64_t expert) const {
+/root/private_data/maya/project-maya-l20/src/core/expert_source.cpp:2032:    if (dev_slice_.empty() || !pinned(layer, expert)) return nullptr;
+/root/private_data/maya/project-maya-l20/src/core/expert_source.cpp:2046:    // the routed experts no RAM tier holds: their three slices are queued for reading now, while the pool
+/root/private_data/maya/project-maya-l20/src/core/glm_dsa_prefill_stream.cpp:85:    const auto plain = [&]() { return (int) cudaHostAlloc(p, bytes, cudaHostAllocDefault); };
+/root/private_data/maya/project-maya-l20/src/core/glm_dsa_prefill_stream.cpp:105:    if (cudaHostRegister(m, len, cudaHostRegisterPortable) != cudaSuccess) {
+/root/private_data/maya/project-maya-l20/src/core/glm_dsa_prefill_stream.hpp:16://   3. the disk landing ring (the pinned staging the reader lands experts in) bound to the GPU's NUMA node
+/root/private_data/maya/project-maya-l20/src/core/glm_dsa_prefill_stream.hpp:17://      (host_alloc_node: mmap + mbind(MPOL_BIND) + fault-in + cudaHostRegister), so the DMA never crosses UPI;
+/root/private_data/maya/project-maya-l20/src/core/glm_dsa_prefill_stream.hpp:135:/// cudaHostAlloc for the prompt's disk landing ring; on glm-dsa bound to dev's NUMA node (staging_node) through
+/root/private_data/maya/project-maya-l20/src/core/glm_dsa_prefill_stream.hpp:136:/// mmap + mbind + cudaHostRegister.  Returns a cudaError_t value (0 = cudaSuccess), so Maya's halving loop stays.
+/root/private_data/maya/project-maya-l20/src/core/glm_dsa_prefill_stream.hpp:138:/// The matching free (cudaFreeHost for a cudaHostAlloc-ed block).
+/root/private_data/maya/project-maya-l20/src/core/glm_dsa_spec.cpp:33:    // hops: inside the head group, the head's hand-off to the tail (its pinned slots), inside the tail group
+/root/private_data/maya/project-maya-l20/src/core/glm_dsa_spec.cpp:225:    if (env != nullptr && std::strcmp(env, "auto") != 0) return false;   // (a pinned head: no tuner)
+/root/private_data/maya/project-maya-l20/src/core/glm_fast_state.hpp:562:// MAYA_GLM_USAGE=<file>; unset or 0, none - the warm-up and the split search then go by the expert profile
+/root/private_data/maya/project-maya-l20/src/core/glm_fast_state.hpp:602:    unsigned int* pfce_seq_h = nullptr;   // [kRingSize] pinned: the value each route's flag copy writes
+/root/private_data/maya/project-maya-l20/src/core/glm_fast_state.hpp:629:    //      on its FFN input; the disk-only experts among them are read into the RAM tier by the reader threads while
+/root/private_data/maya/project-maya-l20/src/core/glm_fast_state.hpp:666:    int* mtp_tok_h = nullptr;    // pinned
+/root/private_data/maya/project-maya-l20/src/core/glm_fast_state.hpp:680:    float* mtp_emb_h = nullptr;   // pinned
+/root/private_data/maya/project-maya-l20/src/core/glm_fast_state.hpp:684:    // (emb_h pinned), eh_proj's input and output, the attention norm and the cache rows' projections
+/root/private_data/maya/project-maya-l20/src/core/glm_fast_state.hpp:705:    float* emb_h = nullptr;     // pinned
+/root/private_data/maya/project-maya-l20/src/core/glm_fast_state.hpp:706:    float* hop_h = nullptr;     // pinned, hc * n_embd
+/root/private_data/maya/project-maya-l20/src/core/glm_fast_state.hpp:707:    int* tok_h = nullptr;       // pinned
+/root/private_data/maya/project-maya-l20/src/core/glm_fast_state.hpp:743:    std::shared_ptr<glmtier::TierState> tier;   // glm-dsa B8.2-B8.4: segmented / node-split RAM tier (null: Maya's)
+/root/private_data/maya/project-maya-l20/src/core/glm_fast_state.hpp:744:    // ---- the VRAM tier: per-layer partitions.  A slot is FREE, RESIDENT (in tab), a SPARE (handed to the
+/root/private_data/maya/project-maya-l20/src/core/glm_fast_state.hpp:746:    //      is being demoted to the RAM tier by a D2H; it becomes free when that copy lands).
+/root/private_data/maya/project-maya-l20/src/core/glm_fast_state.hpp:825:    // With one expert elsewhere (the RAM tier, disk, on its way between tiers) that no longer holds: the groups have 4
+/root/private_data/maya/project-maya-l20/src/core/glm_fast_state.hpp:839:    // the warm-up fills the tiers in its order (this user's experts first)
+/root/private_data/maya/project-maya-l20/src/core/glm_fast_state.hpp:854:    // ---- the RAM tier: pinned host slots per blob size class, holding experts that are NOT in VRAM
+/root/private_data/maya/project-maya-l20/src/core/glm_fast_state.hpp:863:        bool registered = false;   // numa_pinned's (mmap + cudaHostRegister), not cudaHostAlloc's
+/root/private_data/maya/project-maya-l20/src/core/glm_fast_state.hpp:864:        // pinned in pieces of per_part slots (Windows: a big block takes far more of the per-process pinning budget
+/root/private_data/maya/project-maya-l20/src/core/glm_fast_state.hpp:877:        // glm-dsa B8.2: slot s (split: its half 0).  Maya's slot(): pinned in pieces (per_part) the slot is not at
+/root/private_data/maya/project-maya-l20/src/core/glm_fast_state.hpp:880:        size_t slot_bytes() const { return split_d != 0 ? 2 * stride : stride; }   // glm-dsa B8.4: a slot's pinned bytes
+/root/private_data/maya/project-maya-l20/src/core/glm_fast_state.hpp:951:    std::vector<uint8_t*> stage;   // pinned: disk reads when no RAM slot is free
+/root/private_data/maya/project-maya-l20/src/core/glm_fast_state.hpp:956:    //      PCIe pulls and this pool, which computes its share from the pinned blobs meanwhile; the device adds the
+/root/private_data/maya/project-maya-l20/src/core/glm_fast_state.hpp:981:    // pinned to the GPU's node), lane 1 a pool of its own on another node - so the window's tokens run on both
+/root/private_data/maya/project-maya-l20/src/core/glm_fast_state.hpp:1014:        int* tok_h = nullptr;               // pinned
+/root/private_data/maya/project-maya-l20/src/core/glm_fast_state.hpp:1015:        float* emb_h = nullptr;             // pinned, tmax x n_embd
+/root/private_data/maya/project-maya-l20/src/core/glm_fast_state.hpp:1016:        float* hop_h = nullptr;             // pinned, tmax x hc x n_embd: the rows to the next part
+/root/private_data/maya/project-maya-l20/src/core/glm_fast_state.hpp:1022:        // ... the tokens past the first wrong draft skip their heavy kernels: the head part's pinned word per bank
+/root/private_data/maya/project-maya-l20/src/core/glm_fast_state.hpp:1072:        unsigned int* scr_h = nullptr;      // pinned: [1] read after the window
+/root/private_data/maya/project-maya-l20/src/core/glm_fast_state.hpp:1097:    //      the drafter's pinned staging (by position) on this part's stream
+/root/private_data/maya/project-maya-l20/src/core/glm_fast_state.hpp:1102:    int cpu_node = -1;                         // the NUMA node the pool is pinned to (-1: unpinned) ...
+/root/private_data/maya/project-maya-l20/src/core/glm_fast_state.hpp:1137:    // the pinned, host-mapped word spec_live_h at every layer (skip_gate) into spec_skip_d - 1: its draft still stands,
+/root/private_data/maya/project-maya-l20/src/core/glm_fast_state.hpp:1176:    bool ram_resident = false;   // MAYA_GLM_RAM_RESIDENT=1 / --glm-ram-resident: the RAM tier holds EVERY expert
+/root/private_data/maya/project-maya-l20/src/core/glm_fast_state.hpp:1177:    bool ram_resident_warm = false;   // set only after warm check verifies every expert is in VRAM/RAM
+/root/private_data/maya/project-maya-l20/src/core/glm_fast_state.hpp:1247:// pinned host memory - the authoritative copy, position order - and the residency map of its VRAM slots, which are
+/root/private_data/maya/project-maya-l20/src/core/glm_fast_state.hpp:1258:    uint8_t* host_arena = nullptr;                       // pinned: every layer's host copy
+/root/private_data/maya/project-maya-l20/src/core/glm_helper_link.cpp:47:    std::fprintf(stderr, "glm helper link: RAM tier block %.2f GB in shared memory (fd %d)\n", bytes / 1073741824.0, fd);
+/root/private_data/maya/project-maya-l20/src/core/glm_pack_test.cpp:78:    // recorded pass runs its experts where a warm decode would (VRAM), not on the cold CPU path
+/root/private_data/maya/project-maya-l20/src/core/glm_rows_state.hpp:55:    int* tok_h = nullptr;   // pinned
+/root/private_data/maya/project-maya-l20/src/core/glm_tier_plan.cpp:45:                std::vector<int>& pinned) {
+/root/private_data/maya/project-maya-l20/src/core/glm_tier_plan.cpp:47:    pinned.clear();
+/root/private_data/maya/project-maya-l20/src/core/glm_tier_plan.cpp:62:        pinned.push_back(plan.slots[(size_t) k]);
+/root/private_data/maya/project-maya-l20/src/core/glm_tier_plan.cpp:67:        for (int k = 0; k < ns; ++k) release(k, pinned[(size_t) k]);
+/root/private_data/maya/project-maya-l20/src/core/glm_tier_plan.cpp:68:        pinned.clear();
+/root/private_data/maya/project-maya-l20/src/core/glm_tier_plan.cpp:80:            pinned.push_back((int) s);
+/root/private_data/maya/project-maya-l20/src/core/glm_tier_plan.cpp:85:    for (int k = 0; k < (int) pinned.size(); ++k) release(k, pinned[(size_t) k]);
+/root/private_data/maya/project-maya-l20/src/core/glm_tier_plan.cpp:86:    pinned.clear();
+/root/private_data/maya/project-maya-l20/src/core/glm_tier_plan.cpp:304:        case LanePool::Socket: return "a pinned pool per socket";
+/root/private_data/maya/project-maya-l20/src/core/glm_tier_plan.cpp:305:        case LanePool::NodeSplit: return "node-split: a pinned pool per socket, each on its half of every expert";
+/root/private_data/maya/project-maya-l20/src/core/glm_tier_plan.hpp:7://         slots each), each mbind-ed and cudaHostRegister-ed on its own and in parallel per NUMA node.  A refused
+/root/private_data/maya/project-maya-l20/src/core/glm_tier_plan.hpp:10://         (MAYA_GLM_CPU_SHARED=socket): one pinned pool per NUMA node, serving the parts whose GPU hangs off it.
+/root/private_data/maya/project-maya-l20/src/core/glm_tier_plan.hpp:38:/// The default segment cap: 16 GiB (a cudaHostRegister of 120-140 GB in one call took minutes and stalls the others).
+/root/private_data/maya/project-maya-l20/src/core/glm_tier_plan.hpp:60:/// one node-pinned thread per NUMA node) and sets ok[k]; then, at the first segment that failed, every later one is
+/root/private_data/maya/project-maya-l20/src/core/glm_tier_plan.hpp:62:/// shrink_step - only the LAST segment ever shrinks.  Returns the total pinned, its per-segment slots in `pinned` (a
+/root/private_data/maya/project-maya-l20/src/core/glm_tier_plan.hpp:66:                std::vector<int>& pinned);
+/root/private_data/maya/project-maya-l20/src/core/glm_tier_plan.hpp:68:/// The NUMA node a segment's work runs on (its node-pinned thread): round-robin over the nodes for an interleaved
+/root/private_data/maya/project-maya-l20/src/core/glm_tier_plan.hpp:77:/// server, the driver's pinned buffers and the B9.9 landing rings bound to the GPUs' node).
+/root/private_data/maya/project-maya-l20/src/core/glm_tier_plan.hpp:89:/// Whether the budget statics (fast_setup's total / remaining / remaining_layers / unpinned) start over: at the first
+/root/private_data/maya/project-maya-l20/src/core/glm_tier_plan.hpp:118:/// Fault-in plan of a segment: with huge pages, `threads` node-pinned threads touch it in 2 MB strides (thread t
+/root/private_data/maya/project-maya-l20/src/core/glm_tier_plan.hpp:128:    Shared = 2,     ///< MAYA_GLM_CPU_SHARED=1 (default with 3+ parts): one unpinned pool for every part (Maya)
+/root/private_data/maya/project-maya-l20/src/core/glm_tier_plan.hpp:129:    Socket = 3,     ///< MAYA_GLM_CPU_SHARED=socket: one pinned pool per NUMA node, shared by that node's parts
+/root/private_data/maya/project-maya-l20/src/core/glm_tier_plan.hpp:130:    NodeSplit = 4,  ///< MAYA_GLM_NUMA_SPLIT=1: one pinned pool per node, each computing its half of every expert
+/root/private_data/maya/project-maya-l20/src/core/glm_tier_plan.hpp:150:/// The default thread count of a node's pinned lane pool (Socket / NodeSplit, MAYA_GLM_NUMA_LANE_THREADS unset) from
+/root/private_data/maya/project-maya-l20/src/core/layer.cpp:272:// recurrence consumes prescaled Q; pinned CUDA applies it after the readout dot.
+/root/private_data/maya/project-maya-l20/src/core/layer.cpp:375://      captured into `G[l]` like anything else - a kernel writing mapped pinned memory, which round 209
+/root/private_data/maya/project-maya-l20/src/core/layer.cpp:616:    // the pinned staging the uploads copy FROM - see the note on `host_step` in the header
+/root/private_data/maya/project-maya-l20/src/core/layer.cpp:617:    if (cudaHostAlloc((void**) &st.host_step, maya::kernels::qsa_step_bytes() + sizeof(int32_t),
+/root/private_data/maya/project-maya-l20/src/core/layer.cpp:618:                      cudaHostAllocMapped | cudaHostAllocPortable) != cudaSuccess ||
+/root/private_data/maya/project-maya-l20/src/core/layer.cpp:619:        cudaHostAlloc((void**) &st.host_pos, (size_t) s.n_head * 4, cudaHostAllocMapped | cudaHostAllocPortable) !=
+/root/private_data/maya/project-maya-l20/src/core/layer.cpp:624:    // KV streaming: the authoritative K/V of every cell, pinned and device-mapped, in the identity layout
+/root/private_data/maya/project-maya-l20/src/core/layer.cpp:631:        if (cudaHostAlloc((void**) &h, bytes, cudaHostAllocMapped | cudaHostAllocPortable) != cudaSuccess ||
+/root/private_data/maya/project-maya-l20/src/core/layer.cpp:635:                                 "(%.2f GiB pinned so far) - lower the context, or run without --kv-resident (under "
+/root/private_data/maya/project-maya-l20/src/core/layer.cpp:920:// the norm and the rotation see whole rows.  A 2-D copy is a memcpy node, which captures (`pinned_capture`
+/root/private_data/maya/project-maya-l20/src/core/layer.cpp:988:auto alloc = [&](size_t n, void** h, void** d, const char* what) {        if (cudaHostAlloc(h, n, cudaHostAllocMapped) != cudaSuccess) {            std::fprintf(stderr, "doorbell_init: cudaHostAlloc(%s) failed\n", what);            return false;        }        if (cudaHostGetDevicePointer(d, *h, 0) != cudaSuccess) {            std::fprintf(stderr, "doorbell_init: cudaHostGetDevicePointer(%s) failed\n", what);            return false;        }        std::memset(*h, 0, n);        bytes += n;        return true;    };    if (!alloc((size_t) g.n_embd * 4, (void**) &db.h_x_f, (void**) &db.d_x_f, "x_f")) return 0;    if (!alloc((size_t) k * 4, (void**) &db.h_ids, (void**) &db.d_ids, "ids")) return 0;    if (!alloc((size_t) k * 4, (void**) &db.h_weights, (void**) &db.d_weights, "weights")) return 0;    if (!alloc(4, (void**) &db.h_seq, (void**) &db.d_seq, "seq")) return 0;    if (!alloc(4, (void**) &db.h_flag, (void**) &db.d_flag, "flag")) return 0;    return bytes;}
+/root/private_data/maya/project-maya-l20/src/core/load_main.cpp:7:#include "maya/core/pinned.hpp"
+/root/private_data/maya/project-maya-l20/src/core/load_main.cpp:63:        std::printf("backing: malloc, NOT pinned (--no-pin)\n");
+/root/private_data/maya/project-maya-l20/src/core/load_main.cpp:86:        std::printf("\nexpert stream over the pinned arena (host -> device, one reused destination):\n");
+/root/private_data/maya/project-maya-l20/src/core/mtp.cpp:57:    if (cudaHostAlloc(h, bytes, cudaHostAllocMapped) != cudaSuccess) return false;
+/root/private_data/maya/project-maya-l20/src/core/mtp.cpp:253:    // is pinned after the expert arena has pinned what it could: if it does not fit, the K/V stays whole in VRAM.
+/root/private_data/maya/project-maya-l20/src/core/mtp.cpp:265:        std::fprintf(stderr, "maya mtp: no pinned RAM left for the draft layer's K/V copy; keeping it in VRAM\n");
+/root/private_data/maya/project-maya-l20/src/core/native_head.cpp:126:        if (cudaHostAlloc(&host_, bytes_, cudaHostAllocMapped | cudaHostAllocPortable) != cudaSuccess) {
+/root/private_data/maya/project-maya-l20/src/core/verify.cpp:71:    if (cudaHostAlloc(h, bytes, cudaHostAllocMapped) != cudaSuccess) return false;
+/root/private_data/maya/project-maya-l20/src/core/vram_late.hpp:4:// Each engine sizes what it keeps in VRAM (the experts' plan, the expert pool, the residency) once, from the free VRAM
+/root/private_data/maya/project-maya-l20/src/core/weights.cpp:187:    // Two pinned staging buffers, both reused.  Pinned because a 5 GB pageable upload spends its time in the
+/root/private_data/maya/project-maya-l20/src/core/weights.cpp:198:    // doubles it.  Sized at CHUNK it would have written 8 MiB past the end of a pinned allocation for every
+/root/private_data/maya/project-maya-l20/src/core/weights.cpp:202:    if (cudaHostAlloc(&stage_in, CHUNK, cudaHostAllocDefault) != cudaSuccess ||
+/root/private_data/maya/project-maya-l20/src/core/weights.cpp:203:        cudaHostAlloc(&stage_out, CHUNK * 2, cudaHostAllocDefault) != cudaSuccess) {
+/root/private_data/maya/project-maya-l20/src/core/weights.cpp:204:        err = "cudaHostAlloc for the staging buffers failed";
+/root/private_data/maya/project-maya-l20/src/hy4/hy4_snap.hpp:7:// nothing else of them.  The points are copied to pinned host memory as the sequence passes them; such a prompt is read
+/root/private_data/maya/project-maya-l20/src/hy4/hy4_tp_pstream.hpp:17:inline bool coalesce_pinned_runs(const int* experts, int count, const int* ps_of, int ps_m,
+/root/private_data/maya/project-maya-l20/src/hy4/hy4_lane.cpp:74:// made after that saw that one core: every worker unpinned on it, beside the caller - and a thread the caller starts
+/root/private_data/maya/project-maya-l20/src/hy4/hy4_lane.cpp:75:// inherits the mask, so a worker left unpinned takes this one instead)
+/root/private_data/maya/project-maya-l20/src/hy4/hy4_lane.cpp:428:    // the caller's core: node 0's first, the one no worker takes (not pinned: the caller left where the system runs
+/root/private_data/maya/project-maya-l20/src/hy4/hy4_lane.cpp:553:    if (p->caller_core >= 0) {   // (the thread that brings the jobs: pinned once)
+/root/private_data/maya/project-maya-l20/src/hy4/hy4_lane.cpp:554:        thread_local const Impl* pinned_for = nullptr;
+/root/private_data/maya/project-maya-l20/src/hy4/hy4_lane.cpp:555:        if (pinned_for != p.get()) {
+/root/private_data/maya/project-maya-l20/src/hy4/hy4_lane.cpp:557:            pinned_for = p.get();
+/root/private_data/maya/project-maya-l20/src/hy4/hy4_lane.cpp:671:void warm_experts(const CpuExperts& ex, const std::vector<int>& experts, const std::atomic<bool>& stop) {
+/root/private_data/maya/project-maya-l20/src/hy4/hy4_lane.hpp:20:/// workers are pinned a physical core each, NUMA node by node; with node_of (an item's node, n values) each worker takes
+/root/private_data/maya/project-maya-l20/src/hy4/hy4_lane.hpp:59:/// CPU hotter while the model answers.  HY4_LANE_WAITS=0 picks the plain ones (a 3 ms spin, no polling, no pinned
+/root/private_data/maya/project-maya-l20/src/hy4/hy4_lane.hpp:125:    // (HY4_PSTREAM: an expert's blob in pinned RAM, gate / up / down at these offsets - null: the matrices above)
+/root/private_data/maya/project-maya-l20/src/hy4/hy4_lane.hpp:175:void warm_experts(const CpuExperts& ex, const std::vector<int>& experts, const std::atomic<bool>& stop);
+/root/private_data/maya/project-maya-l20/src/hy4/hy4_lane.hpp:184:/// starts it, and the lane's caller is pinned to one core after its first job; elsewhere nothing to do)
+/root/private_data/maya/project-maya-l20/src/hy4/hy4_main.cpp:11:// --gpu-fetch (HY4_FETCH; off by default): the routed experts VRAM does not hold copied into pinned RAM, and the GPU
+/root/private_data/maya/project-maya-l20/src/hy4/hy4_main.cpp:1276:    struct Unpin {   // (a pinned buffer unpinned before its vector frees it)
+/root/private_data/maya/project-maya-l20/src/hy4/hy4_main.cpp:2036:    const bool pinned = hy4::Model::pin(lg.data(), lg.size() * sizeof(float));
+/root/private_data/maya/project-maya-l20/src/hy4/hy4_main.cpp:2049:    if (pinned) hy4::Model::unpin(lg.data());
+/root/private_data/maya/project-maya-l20/src/hy4/hy4_main.cpp:2430:    const bool lg_pinned = hy4::Model::pin(logits.data(), logits.size() * sizeof(float));
+/root/private_data/maya/project-maya-l20/src/hy4/hy4_main.cpp:2431:    (void) lg_pinned;
+/root/private_data/maya/project-maya-l20/src/hy4/hy4_main.cpp:2453:        const bool lw_pinned = hy4::Model::pin(lw.data(), lw.size() * sizeof(float));
+/root/private_data/maya/project-maya-l20/src/hy4/hy4_main.cpp:2454:        (void) lw_pinned;
+/root/private_data/maya/project-maya-l20/src/hy4/hy4_model.hpp:49:                                  // in pinned host memory, so a prompt that leaves the sequence where the rings no
+/root/private_data/maya/project-maya-l20/src/hy4/hy4_model.hpp:63:                                  // positions (a chunk's at least); every position's row in pinned host memory, the
+/root/private_data/maya/project-maya-l20/src/hy4/hy4_model.hpp:105:    double stream_ms = 0;                    // ... their copies into the pinned bounce
+/root/private_data/maya/project-maya-l20/src/hy4/hy4_model.hpp:170:    /// (KV streaming and KV spill: the rows by position as well - from pinned memory and the drive, back into both)
+/root/private_data/maya/project-maya-l20/src/hy4/hy4_pstream.hpp:2:// passes' copies and kernels may be queued in on two staging buffers, and which expert each pinned copy belongs to as
+/root/private_data/maya/project-maya-l20/src/hy4/hy4_pstream.hpp:30:// a swap of HY4_HOT: expert `out` leaves VRAM, expert `in` (in RAM so far) goes into it.  of[e] is the pinned slot expert
+/root/private_data/maya/project-maya-l20/src/hy4/hy4_tp.hpp:6:// its FFN's) go to pinned host memory with a counter each, the host adds them in member order (a Summer) and publishes
+/root/private_data/maya/project-maya-l20/src/ik2/ik2_cpu.hpp:42:/// Synchronous batch runner backed by hy4::Lane (physical-core pinned workers + caller).
+/root/private_data/maya/project-maya-l20/src/ik2/ik2_lane.cpp:806:    // (worked out once, on the first caller's thread - the load's, before any thread is pinned.  A process kept to
+/root/private_data/maya/project-maya-l20/src/ik2/ik2_lane.hpp:57:/// else preferred), so it must run before anything writes them (the reads, and the pinning: pinned pages never move).
+/root/private_data/maya/project-maya-l20/src/ik2/ik2_tier.hpp:1:// maya-ik2's offload path: the order the VRAM tier takes the experts in, and the decode mode's estimate (no GPU here,
+/root/private_data/maya/project-maya-l20/src/ik2/ik2_tier.hpp:4:// The tier (ExpertCache::init's pools, then the warm) is filled once at load from the expert profile (IK2_WARM's
+/root/private_data/maya/project-maya-l20/src/kernels/sampler_parity.cpp:134:// just the greedy argmax) can be pinned against a reference.  `__umulhi(a, b)` is the high half of a 32x32
+/root/private_data/maya/project-maya-l20/src/kernels/sampler_parity.cpp:655:    // 1..T-1 read slots nobody wrote.  Here every row gets `penalty_rows`' history and is pinned against a
+/root/private_data/maya/project-maya-l20/src/kernels/cpu/iq_avx2.cpp:396:// IQ1_M follows the pinned ggml AVX2 dot's float recurrence and its int32 lanes per block; the grid/scales/delta signs
+/root/private_data/maya/project-maya-l20/src/kernels/cpu/pool_test.cpp:1:// src/kernels/cpu/pool_test.cpp - P2.S3's test for the expert pool.
+/root/private_data/maya/project-maya-l20/src/kernels/cpu/portable.cpp:24:                 "      On this CPU keep every expert in the GPU's expert pool (the CPU expert lane off).\n",
+/root/private_data/maya/project-maya-l20/src/kernels/cpu/exl3_cpu.cpp:430:// (`_copy_repacked`); here the regrouping costs a few register ops a tile and the RAM tier and the GPUs keep the
+/root/private_data/maya/project-maya-l20/src/kernels/cpu/expert.cpp:267:// conversion to float, then follow the pinned generic CPU dot's two-chunk and
+/root/private_data/maya/project-maya-l20/src/kernels/cpu/expert_multi_test.cpp:83:        c::s2_expert_vnni_multi(&blobs[0], a1, n, outs, wsm);                     // warm the code path
+/root/private_data/maya/project-maya-l20/src/kernels/cpu/pool.cpp:1:// src/kernels/cpu/pool.cpp - P2.S3: the CPU expert pool.  Read pool.hpp first; it explains the protocol.
+/root/private_data/maya/project-maya-l20/src/kernels/cpu/pool.cpp:157:    std::fprintf(f, "  expert pool: epoch %u, batch epoch %u: %u of %u jobs claimed, %u done; %u of %d workers parked, "
+/root/private_data/maya/project-maya-l20/src/kernels/cpu/pool.cpp:160:    std::fprintf(f, "  expert pool threads:");
+/root/private_data/maya/project-maya-l20/src/kernels/cpu/pool.cpp:285:        std::fprintf(stderr, "maya: expert pool batch of %d jobs is out of range\n", n);
+/root/private_data/maya/project-maya-l20/src/kernels/cpu/pool.cpp:308:            std::fprintf(stderr, "maya: the CPU expert pool stalled %s (%u of %d workers parked) - stopping the engine "
+/root/private_data/maya/project-maya-l20/src/kernels/cpu/pool.cpp:330:            std::fprintf(stderr, "maya: the CPU expert pool stalled: %u of %d jobs done, %u of %d workers parked - "
+/root/private_data/maya/project-maya-l20/src/kernels/cpu/pool.cpp:538:    // The loop below used to be `while (done_ != n) maya_cpu_pause();`.  The host is pinned to core 0 - the core
+/root/private_data/maya/project-maya-l20/src/kernels/cpu/pool_stress.cpp:1:// src/kernels/cpu/pool_stress.cpp - issue #29: the expert pool under the load a big-VRAM card gives it.
+/root/private_data/maya/project-maya-l20/src/kernels/gdn_parity.cpp:4:// produces well-formed output.  The four that the kernels here can be wrong about are re-pinned below, each
+/root/private_data/maya/project-maya-l20/src/kernels/glm_kv_stream_parity.cpp:78:    ck(cudaHostAlloc((void**) &host_h, cache_bytes, cudaHostAllocMapped | cudaHostAllocPortable), "host copy");
+/root/private_data/maya/project-maya-l20/src/kernels/gr_parity.cpp:16://   5. ACTIVATION PRECISION. The historical BF16-rounded CPU contract and the pinned CUDA single-token
+/root/private_data/maya/project-maya-l20/src/kernels/gr_parity.cpp:65:    bool round_activation = true;  ///< false: pinned CUDA single-token BF16 MMVF contract
+/root/private_data/maya/project-maya-l20/src/kernels/gr_parity.cpp:158:    return mode == 2 ? "native pinned GR" : (mode == 1 ? "FP32" : "BF16");
+/root/private_data/maya/project-maya-l20/src/kernels/gr_parity.cpp:230:            // actual pinned CUDA graphs. The nonzero projection/injection here
+/root/private_data/maya/project-maya-l20/src/kernels/kv_stream_parity.cpp:41:template <typename T> T* halloc(size_t n) {   // pinned, mapped; returns the device pointer
+/root/private_data/maya/project-maya-l20/src/kernels/kv_stream_parity.cpp:44:    ck(cudaHostAlloc(&h, n * sizeof(T) + 64, cudaHostAllocMapped), "hostalloc");
+/root/private_data/maya/project-maya-l20/src/kernels/ple_parity.cpp:870:            // checked separately by native_mmvq_parity against the pinned CUDA DLL.
+/root/private_data/maya/project-maya-l20/src/ling/ling_model.hpp:96:    bool cache_warm = true;          // warm VRAM expert cache from prompt routing frequencies
+/root/private_data/maya/project-maya-l20/src/ling/ling_model.hpp:282:        bool host_pinned = false;
+/root/private_data/maya/project-maya-l20/src/ling/ling_model.hpp:450:    bool any_host_unpinned_ = false;
+/root/private_data/maya/project-maya-l20/src/ling/ling_sys.hpp:42://  cudaHostRegister pins whole pages of; Windows gives a process large pages only when asked)
+/root/private_data/maya/project-maya-l20/src/ling/ling_sys.hpp:250:                  (nodes.size() > 1 ? " (" + std::to_string(nodes.size()) + " NUMA nodes seen; not pinned per node on Windows)"
+/root/private_data/maya/project-maya-l20/src/metal/expert_pool.cpp:1:// src/metal/expert_pool.cpp - see expert_pool.hpp.
+/root/private_data/maya/project-maya-l20/src/metal/expert_pool.cpp:2:#include "expert_pool.hpp"
+/root/private_data/maya/project-maya-l20/src/metal/expert_pool.cpp:294:                err = "cannot allocate " + std::to_string(sz >> 20) + " MiB for the expert pool";
+/root/private_data/maya/project-maya-l20/src/metal/expert_pool.cpp:301:                err = "the GPU could not map the expert pool";
+/root/private_data/maya/project-maya-l20/src/metal/expert_pool.cpp:307:                err = "cannot place an expert pool tensor";
+/root/private_data/maya/project-maya-l20/src/metal/expert_pool.cpp:399:                err = "the expert pool has fewer slots than one layer needs";
+/root/private_data/maya/project-maya-l20/src/metal/expert_pool.hpp:1:// src/metal/expert_pool.hpp - the routed experts of a GLM GGUF in a resident slot pool, filled from the SSD.
+/root/private_data/maya/project-maya-l20/src/metal/expert_pool.hpp:104:        std::vector<uint32_t> stamp;     // slot -> ensure() call that pinned it
+/root/private_data/maya/project-maya-l20/src/metal/glm_metal_dflash.cpp:2:// and the pinned llama.cpp builds it (src/models/dflash.cpp):
+/root/private_data/maya/project-maya-l20/src/metal/glm_metal_impl.hpp:5:#include "expert_pool.hpp"
+/root/private_data/maya/project-maya-l20/src/metal/glm_metal_load.cpp:1:// src/metal/glm_metal_load.cpp - GlmMetal: GGUF shards, geometry, backends, weights, expert pool, state.
+/root/private_data/maya/project-maya-l20/src/metal/glm_metal_load.cpp:452:        // and no more than this Mac has free now, less a headroom (MAYA_GLM_RAM_HEADROOM_GB, default 6, as for the CUDA engine's RAM tier): unified memory
+
+========== 4. 启动入口 ==========
+/root/private_data/maya/project-maya-l20/src/core/glm_pack_test.cpp:34:    std::fprintf(stderr, "glm_pack_test: loaded (vocab %zu, layers %d)\n", V, model.geometry().n_layers);
+/root/private_data/maya/project-maya-l20/src/core/glm_prompt_cache_engine.cpp:2:// glm_prompt_cache.hpp, engine_put / engine_take).  One store per loaded model, opened at its first use with the
+/root/private_data/maya/project-maya-l20/src/core/glm_prompt_cache_engine.cpp:4:// Glm5Model::slot_load_prefix (src/core/glm_prompt_cache_model.cu).
+/root/private_data/maya/project-maya-l20/src/hy4/hy4_main.cpp:3://   maya-hy4 --pack <model>/maya-hy4 --serve [--gpus 0,1,...] [--max-context N] [--chunk N] [--eos id,id,...]
+/root/private_data/maya/project-maya-l20/src/hy4/hy4_main.cpp:59:// --serve speaks what serve/server.py's StrataEngine expects (maya-mm3's protocol, one conversation): INFO lines, then
+/root/private_data/maya/project-maya-l20/src/hy4/hy4_main.cpp:842:// furthest is taken back (Model::slot_load), so agents taking turns on one model - an agent's parent and its workers,
+/root/private_data/maya/project-maya-l20/src/hy4/hy4_main.cpp:1257:    // (#1026: a start that came out short of its VRAM reserve - the server starts the engine once more, which keeps
+/root/private_data/maya/project-maya-l20/src/hy4/hy4_main.cpp:2284:        else if (a == "--serve") serving = true;
+/root/private_data/maya/project-maya-l20/src/hy4/hy4_main.cpp:2374:        static const char* drop1[] = {"--mtp", "--dfly2", "--serve", "--room-report", "--top", "-v", "--verbose"};
+/root/private_data/maya/project-maya-l20/src/metal/main.cpp:3://   maya-metal --gguf MODEL.gguf --serve [--max-context N] ...   the engine `maya.py` / serve/server.py drive
+/root/private_data/maya/project-maya-l20/src/metal/main.cpp:25:                 "usage: maya-metal --gguf MODEL.gguf [--serve | --ids 1,2,3 [--n N]]\n"
+/root/private_data/maya/project-maya-l20/src/metal/main.cpp:77:        else if (a == "--serve") serve = true;
+/root/private_data/maya/project-maya-l20/src/metal/main.cpp:117:    std::fprintf(stderr, "maya-metal: loaded in %.1f s: %s\n", load_s, model.describe().c_str());
+/root/private_data/maya/project-maya-l20/src/metal/mm3_main.cpp:4://   maya-metal-mm3 --gguf MODEL.gguf --serve [...]                 the serve protocol (mm3_serve.cpp)
+/root/private_data/maya/project-maya-l20/src/metal/mm3_main.cpp:23:                 "usage: maya-metal-mm3 --gguf MODEL.gguf [--serve | --ids 1,2,3 [--n N]]\n"
+/root/private_data/maya/project-maya-l20/src/metal/mm3_main.cpp:61:        else if (a == "--serve") serve = true;
+/root/private_data/maya/project-maya-l20/src/metal/mm3_main.cpp:86:    std::fprintf(stderr, "maya-metal-mm3: loaded in %.1f s: %s\n", load_s, model.describe().c_str());
+/root/private_data/maya/project-maya-l20/src/metal/mm3_serve.cpp:1:// src/metal/mm3_serve.cpp - maya-metal-mm3 --serve: the serve protocol of src/metal/serve.cpp (itself
+/root/private_data/maya/project-maya-l20/src/metal/serve.cpp:1:// src/metal/serve.cpp - maya-metal --serve: the GLM engine's stdin/stdout protocol (src/program/generate.cpp's serve
+/root/private_data/maya/project-maya-l20/src/metal/serve.cpp:512:            // started short (a restart before the old engine's memory came back): MTP's default turns on once the
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_ablate_capture.h:5:// The capture is deliberately independent of the steering loader: a fitting run reads the plain model and does not
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_gguf.cpp:707:// Specification: src/llama-model-loader.cpp, the llama_model_loader constructor (the file set rules; SPEC.md 1.6).
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_gguf.cpp:798:            throw error(fname + fmt(" is part %u of %u of a split model: load the model from part 1", idx + 1,
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_main.cpp:320:    "usage: maya-qwen4moe --serve --model <file.gguf> [options]\n"
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_main.cpp:328:    "  --serve                  speak the protocol on stdin / stdout (docs/qwen4moe/PROTOCOL.md); may repeat\n"
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_main.cpp:355:    "  --control-vector F       a control vector GGUF (llama.cpp's format, scale 1) on the residual stream; --serve\n"
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_main.cpp:362:    "                           --serve requests switch it (ablate=1 / ablate=0), INFO ablate=1 ablate_default=N\n"
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_main.cpp:407:    "  --mmproj FILE            the model's vision projector (clip.*, qwen3vl_merger): pictures in a chat with --serve,\n"
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_main.cpp:464:        if (f == "--serve") {
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_main.cpp:569:            // the same readings --serve gives these keys (PROTOCOL.md 3.2): a finite number, nothing else
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_main.cpp:1012:            return q4::check::main_check_file(argc, argv);  // plan 8.0: reads headers only, loads no model
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_main.cpp:1099:        return fail("nothing to do: give --serve (the stdio protocol), --info, --ids / --tokens, --ppl, --kld, "
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_main.cpp:1103:        return fail(a.ids_flag + " is a one-shot run of its own: not with --serve, --info, --ppl, --kld, --bench-lane "
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_main.cpp:1107:        return fail("--ppl, --kld, --bench-lane and --encode-image are measurements of their own: not with --serve or "
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_main.cpp:1123:        return fail("--mmproj goes with --serve (pictures in a chat) or --encode-image (the vision tower alone)", 2);
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_main.cpp:1131:    // the one-shot run's sampler: --serve and the measurements have their own (GEN's keys, the model's)
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_main.cpp:1135:                    "--ids or --tokens (--serve takes the sampler keys on its GEN lines)",
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_main.cpp:1302:            m = q4::model::load(a.model);
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_model.cpp:3:// Qwen4 MoE model loading and checking: see q4_model.h.
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_model.cpp:5:// load_arch_tensors), the generic keys of src/llama-model.cpp (load_hparams, load_tensors, create_tensor,
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_model.cpp:729:void load_embd_output(binder & b, const gguf_model_file & f, const std::string & path, hparams & hp,
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_model.cpp:758:void load_trunk(binder & b, const gguf_model_file & f, const std::string & path, hparams & hp, model_tensors & w,
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_model.cpp:954:// A PLE table file as llama.cpp's loader tells one (is_ple_only, src/llama-model-loader.cpp:647-649): exactly one
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_model.cpp:1156:std::unique_ptr<model> model::load(const model_files & files, const load_options & opt) {
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_model.cpp:1345:            // from Hugging Face (find_best_sibling, common/download.cpp); llama-server's --models-dir takes the
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_model.cpp:1346:            // first mtp-*.gguf in a model's directory (common/preset.cpp, load_from_models_dir)
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_model.h:8:// load_arch_hparams / load_arch_tensors), the generic keys and tensor rules of src/llama-model.cpp and
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_model.h:9:// src/llama-model-loader.cpp, and the draft-model path of common/speculative.cpp; described in docs/qwen4moe/SPEC.md.
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_model.h:228:    // Called once per note (model::notes()) when the model has loaded, in order: the engine's log lines. A model
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_model.h:261:    static std::unique_ptr<model> load(const model_files & files, const load_options & opt = {});
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_modes.cpp:3:// The engine's small modes besides --serve: see q4_modes.h.
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_modes.cpp:192:            smp->accept(o.ids.data(), o.ids.size());  // the prompt counts for the penalties, as in --serve
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_modes.h:3:// The engine's small modes besides --serve (docs/qwen4moe/PROTOCOL.md 10.1): a one-shot run over prompt ids
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_modes.h:38:    // o.seed (q4_sampler.h has the chain, the same one --serve's GEN runs).
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_modes.h:224:    // reads a picture at, whatever else is loaded - this mode runs the tower alone, with no text model and so no
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_steer.h:38:// llama.cpp's loader does), and builds the table over the model's layers. Throws q4::error for a file that is not
+/root/private_data/maya/project-maya-l20/src/qwen4moe/q4_draft.cpp:878:            // the row the plain path samples from (a start mask leaves this engine's own buffer): p is built from it,
+/root/private_data/maya/project-maya-l20/src/ds4/ds4_packinfo.cpp:2:// before anything is loaded.  A pack is pointers - ds4.txt (the geometry and model_dir), tensors.txt (every tensor's
+/root/private_data/maya/project-maya-l20/src/ds4/ds4_packinfo.cpp:6:// loader's (ds4_model.cu: Pack::load, Geometry::from, expert_layout, mat, the embedding and Engram tables).
+/root/private_data/maya/project-maya-l20/src/ds4/ds4_main.cpp:6://   maya-ds4 --pack ... --serve                                       Maya's engine protocol on stdin / stdout
+/root/private_data/maya/project-maya-l20/src/ds4/ds4_main.cpp:8:// --serve speaks what serve/server.py's StrataEngine expects: INFO lines, then `READY <context> stop`; per request
+/root/private_data/maya/project-maya-l20/src/ds4/ds4_main.cpp:138:                 "           [--parallel N (--serve: N conversations at once)]\n"
+/root/private_data/maya/project-maya-l20/src/ds4/ds4_main.cpp:141:                 "            [--ablate-default on|off]]   (--serve: GEN ablate=0|1 per request)\n"
+/root/private_data/maya/project-maya-l20/src/ds4/ds4_main.cpp:142:                 "           (--ids I,J,... | @FILE [--images FILE] [--n N] [--dump-logits FILE] | --ppl FILE | --serve\n"
+/root/private_data/maya/project-maya-l20/src/ds4/ds4_main.cpp:830:// it until someone restarts the engine by hand).  A healthy request beats every few seconds - a prompt every chunk, a
+/root/private_data/maya/project-maya-l20/src/ds4/ds4_main.cpp:871:    // (#1026: this start came out short of --reserve-mib - the server starts the engine once more, which keeps it)
+/root/private_data/maya/project-maya-l20/src/ds4/ds4_main.cpp:4320:        else if (a == "--serve") serve_mode = true;
+/root/private_data/maya/project-maya-l20/src/ds4/ds4_main.cpp:4325:        else if (a == "--parallel") o.seqs = (int) num("--parallel", 1, 8, true);   // (--serve: conversations at once)
+/root/private_data/maya/project-maya-l20/src/mm3/mm3_main.cpp:3://   maya-mm3 --pack <model>/maya-mm3 --serve [options]     Maya's engine protocol on stdin / stdout
+/root/private_data/maya/project-maya-l20/src/mm3/mm3_main.cpp:5:// --serve speaks what serve/server.py's StrataEngine expects: INFO lines, then `READY <context> stop`; per request
+/root/private_data/maya/project-maya-l20/src/mm3/mm3_main.cpp:312:// --serve's first lines: the load's notes, the Monitor's GPU map, the INFO facts (READY follows)
+/root/private_data/maya/project-maya-l20/src/mm3/mm3_main.cpp:324:    // where the model went, as the run without --serve prints them
+/root/private_data/maya/project-maya-l20/src/mm3/mm3_main.cpp:336:    // (#1026: a start that came out short of its VRAM reserve - the server starts the engine once more, which keeps
+/root/private_data/maya/project-maya-l20/src/mm3/mm3_main.cpp:776:// --serve with --parallel N (N > 1): several conversations at once, as the GLM engine runs them (serve/server.py's
+/root/private_data/maya/project-maya-l20/src/mm3/mm3_main.cpp:1657:                 "                [--serve [--parallel N (1-8: conversations at once)]] [--parallel N --rows-check G]\n"
+/root/private_data/maya/project-maya-l20/src/mm3/mm3_main.cpp:1659:                 "                 [--ablate-default on|off]]   (--serve: GEN ablate=0|1 per request)\n"
+/root/private_data/maya/project-maya-l20/src/mm3/mm3_main.cpp:1799:        else if (a == "--serve") serve_mode = true;
+/root/private_data/maya/project-maya-l20/src/mm3/mm3_main.cpp:1800:        else if (a == "--parallel") o.seqs = std::atoi(val().c_str());   // (--serve: conversations at once, 1-8)
+/root/private_data/maya/project-maya-l20/src/nemochonk/nc_gguf.cpp:734:// Specification: src/llama-model-loader.cpp, the llama_model_loader constructor (the file set rules; SPEC.md 1.6).
+/root/private_data/maya/project-maya-l20/src/nemochonk/nc_gguf.cpp:825:            throw error(fname + fmt(" is part %u of %u of a split model: load the model from part 1", idx + 1,
+/root/private_data/maya/project-maya-l20/src/nemochonk/nc_main.cpp:56:    "usage: maya-nemochonk --serve --model <file.gguf> [options]\n"
+/root/private_data/maya/project-maya-l20/src/nemochonk/nc_main.cpp:60:    "  --serve                  speak the stdio protocol on stdin / stdout\n"
+/root/private_data/maya/project-maya-l20/src/nemochonk/nc_main.cpp:91:    "                           --serve requests switch it (ablate=1 / ablate=0), INFO ablate=1 ablate_default=N\n"
+/root/private_data/maya/project-maya-l20/src/nemochonk/nc_main.cpp:207:        if (f == "--serve") { a.serve = true; }
+/root/private_data/maya/project-maya-l20/src/nemochonk/nc_main.cpp:640:        return fail("nothing to do: give --serve, --info or --ids/--tokens", 2);
+/root/private_data/maya/project-maya-l20/src/nemochonk/nc_main.cpp:643:        return fail("--ids/--tokens is a one-shot run of its own: not with --serve or --info", 2);
+/root/private_data/maya/project-maya-l20/src/nemochonk/nc_main.cpp:684:    try { m = nc::model::load(a.model, mopt); }
+/root/private_data/maya/project-maya-l20/src/nemochonk/nc_main.cpp:1074:    // --serve
+/root/private_data/maya/project-maya-l20/src/nemochonk/nc_draft.cpp:1552:            // the row the plain path samples from (a start mask leaves this engine's own buffer): p is built from it,
+/root/private_data/maya/project-maya-l20/src/nemochonk/nc_model.cpp:273:void load_sparse_and_ffn(const gguf_model_file & f, const hparams & hp, uint32_t il, bool is_mtp, layer_tensors & l) {
+/root/private_data/maya/project-maya-l20/src/nemochonk/nc_model.cpp:485:std::unique_ptr<model> model::load(const std::string & path, const model_load_options & opt) {
+/root/private_data/maya/project-maya-l20/src/nemochonk/nc_model.h:171:    static std::unique_ptr<model> load(const std::string & path, const model_load_options & opt = {});
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:130:    std::string glm_pack;             // --glm-pack: a GLM-5.3-Flash pack dir (the M3.1 path; see glm_pack_generate)
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:244:    /// with whatever the prompt touched FIRST.  Empty means no profile.  A GLM pack (--glm-pack) reads it too: its
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:247:    /// #477 (--serve, opt-in): where to save what the expert tiers learned, as a profile `--expert-profile` reads
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:249:    /// between requests.  Empty (the default): nothing is written.  GLM packs (--glm-pack) only.
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:271:    bool vram_reserve_given = false;   ///< --vram-reserve-mib on the command line (--glm-pack: a small card's default gives way)
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:272:    /// `--vram-reserve-later-mib N` (--glm-pack): the reserve on a layer split's later GPUs (-1: --vram-reserve-mib's)
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:284:    // GEN ablate=0|1 says otherwise (on: as a startup flag; the server starts engines with off)
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:305:    std::string spec_follow, spec_follow_save;   // --glm-pack: MAYA_GLM_SPEC_FOLLOW / _SAVE (glm_pack_generate)
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:326:    /// --serve, multi-GPU layer split: "K" or "K1,K2,.." (the first layer of each later stage) or "auto" (placed
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:332:    /// Plan v0.3 P8: stay resident and take requests on stdin (see the --serve block in main).
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:334:    /// The vision path: keep a per-cell (t, h, w) rotary position table so --serve can take GENI requests.
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:337:    /// --serve: how many conversation checkpoints to keep between requests (0 = every request reads its whole
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:341:    /// --serve: also keep a checkpoint every N freshly read prompt tokens (0 = only at the last turn boundary)
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:343:    /// --serve: also keep a checkpoint every N tokens the answer writes (the last two; 0 = off).  The next prompt does
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:349:    /// --serve: a prompt read from token 0 is also checkpointed at its first turn boundary - the end of the system
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:352:    /// --serve: the token that opens a chat turn (<|im_start|>).  The last one in a prompt is where the chat's
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:355:    /// --serve: a text part of the prompt of at most N tokens (a chat message, the assistant header, a short tool
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:368:    /// 4 44 --cvec-mode project --cvec-dir per-layer`.  None by default; --serve switches a loaded one per request.
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:380:                 "  --glm-pack DIR       a GLM-5.3-Flash pack (M3.1): the verified Glm5Model runner behind the\n"
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:381:                 "                       same wire contract (T <id> / DONE; --serve reads GEN lines)\n"
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:382:                 "  --dflash GGUF        (--glm-pack) draft with a DFlash2 block drafter made for the model: each\n"
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:389:                 "  --spec-follow PATH   (--glm-pack) speed A/B: every request decodes this continuation (token ids,\n"
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:393:                 "  --spec-follow-save PATH  (--glm-pack) write each request's decoded token ids there (for the above).\n"
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:395:                 "  --expert-cache auto|N  (--glm-pack) the expert pool in VRAM: auto (the default) takes the free\n"
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:398:                 "  --vram-reserve-mib N (--glm-pack) VRAM kept free beside the expert pool (default 700; a small\n"
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:400:                 "  --vram-reserve-later-mib N  (--glm-pack) the same on a split's later GPUs (default: the above).\n"
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:407:                 "  --parallel N         --serve: up to N requests decode at once (1-8, default 1). One GPU decodes\n"
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:410:                 "  --ablate GGUF        (--glm-pack) refusal ablation: a control vector's direction (direction.N,\n"
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:413:                 "                       (--serve: GEN ablate=0|1 per request; default on)\n"
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:433:                 "                       --glm-pack: N positions of each DSA layer's latent cache\n"
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:475:                 "  --vision             --serve takes images too (GENI requests; embeddings from maya-vision)\n"
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:476:                 "  --prompt-cache N     --serve: keep N conversation checkpoints between requests (default 6, ~118 MB\n"
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:478:                 "  --prompt-cache-every N  --serve: also checkpoint every N fresh prompt tokens (default 16384, 0 = off)\n"
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:479:                 "  --decode-cache-every N  --serve: also checkpoint every N written tokens, the last 2 kept (default\n"
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:481:                 "  --turn-token ID      --serve: the token that opens a chat turn (default 248045, <|im_start|>)\n"
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:482:                 "  --short-read N       --serve: read at most N fresh text tokens through the decode windows instead\n"
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:488:                 "                       format; --control-vector FILE = scale 1).  --serve: requests switch it (cvec=0|1)\n"
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:513:                 "  --expert-profile-save P  --serve, #477 (--glm-pack): save what the expert tiers learned (the\n"
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:854:// ---- --serve's conversation cache.  A chat or an agent sends the whole conversation again with every request, and
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:1046:// summary at the end, and --serve reading `GEN <max_new> <id,id,...>` lines (QUIT ends).
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:1119:    // the DFlash2 drafter (--dflash, else MAYA_GLM_DFLASH): loaded with the model, on the device of its head
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:1666:      for (;;) {   // the longest slot this prompt continues; one that will not load (saved by another model layout, a
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:1900:        const bool abl_flip = model.ablate_loaded() && abl_want != model.ablating();
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:3173:            const bool abl_same = !model.ablate_loaded() || model.abl_seq_on(c) == abl_req();
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:4380:    // (#1026) a start that came out short of its VRAM reserve: the server starts the engine once more, which keeps
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:4481:            if (model.ablate_loaded() && model.ablating() != o.ablate_default) {   // (--ablate: LOGP scores as the
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:4819:        else if (a == "--glm-pack") o.glm_pack = next("--glm-pack");
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:4980:        else if (a == "--serve") o.serve = true;
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:5067:    // see glm_pack_generate).  --glm-pack with an explicit non-default --pack is almost certainly a
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:5086:        std::fprintf(stderr, "--ablate: the GLM engine only (--glm-pack); this model's engine has no refusal ablation\n");
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:5124:            std::fprintf(stderr, "maya generate: note: --glm-pack supersedes --pack (%s ignored)\n", o.pack.c_str());
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:5173:            std::fprintf(stderr, "maya generate: --layer-split K[,K2..]|auto needs --serve, rising K from 2, and one "
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:5520:                             "maya generate:   maya generate --glm-pack <pack_dir> --tokens ... (the verified\n"
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:7116:    // ================================ plan v0.3 P8: THE PERSISTENT ENGINE (--serve) ================================
+/root/private_data/maya/project-maya-l20/src/program/generate.cpp:7940:            // tuning keys (setup's calibration measures settings without restarting the engine): the PCIe share of
+/root/private_data/maya/project-maya-l20/tests/ds4_ablate_test.cpp:1:// tests/ds4_ablate_test.cpp - ds4_ablate.hpp's load_direction on synthetic GGUFs (no model, no GPU).
+/root/private_data/maya/project-maya-l20/tests/ds4_ablate_test.cpp:207:        check(loads(whole, 0, 2, 0.0f, &r, &s) && unit_along(r, d), "whole-model adapter: r = -lora_b, unit");
+/root/private_data/maya/project-maya-l20/tests/ds4_logprobs_test.cpp:1:// maya-ds4 --serve's log-probabilities (src/ds4/ds4_logprobs.hpp): the host reference against a plain log-softmax in
+/root/private_data/maya/project-maya-l20/tests/glm_dsa/glm_dsa_bind_widths_test.cpp:5:// GLM-5.3-Flash loader set them, the full model's binder (Glm5Model::fast_bind_dsa) did not: every expert and dense
+/root/private_data/maya/project-maya-l20/tests/glm_dsa/glm_mmq_pad_cpu_test.cpp:146:    glmd::mmq_pad_enable(true);   // (load_pack does this for a glm-dsa model)
+/root/private_data/maya/project-maya-l20/tests/ds4_lane_bench.cpp:2:// PCIe lane times it at load (ds4_model.cu's lane_time): calls of 1 and 3 experts of one token - each call's gate / up
+/root/private_data/maya/project-maya-l20/tests/hy4_populate_test.cpp:39:    // stop set before the start: nothing walked (the engine's unload sets it, the thread ends at once)
+/root/private_data/maya/project-maya-l20/tests/nemochonk/test_unmap_nossd.cpp:163:    auto m = nc::model::load(model_path);
+/root/private_data/maya/project-maya-l20/tests/nemochonk/test_unmap_nossd.cpp:250:        auto m2 = nc::model::load(model_path);
+/root/private_data/maya/project-maya-l20/tests/nemochonk/test_unmap_nossd.cpp:265:        auto m3 = nc::model::load(model_path);
+/root/private_data/maya/project-maya-l20/tests/ds4_packinfo_test.cpp:2:// one load (0, every file there); a pack whose model_dir is gone, or whose file is short, is a dead pack (2); a type no
+/root/private_data/maya/project-maya-l20/tests/hy4_load_threads_test.cpp:1:// tests/hy4_load_threads_test.cpp - verify hy4::load_threads honors --cpu-threads during model load.
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/test_dev_lane.cpp:341:        m = q4t::load_tiny(variant);  // nullptr, with a note, when the model was never generated
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/test_files.cpp:702:                   {k_split2 + " is part 2 of 2 of a split model: load the model from part 1"});
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/test_files.cpp:714:        q4::model::load(scratch::copy(k_split1, d, "model.gguf"));
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/test_files.cpp:719:    }, {"b.gguf is part 2 of 2 of a split model: load the model from part 1"});
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/test_fitq.cpp:1474:    // Check q4_ple_table_of + q4_ple_cache directly on the loaded model
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/test_qmodes.cpp:623:        const std::unique_ptr<q4::model> m = q4::model::load(k_model);
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/test_steer.cpp:436:    std::unique_ptr<q4::model> m = q4::model::load(model_path);
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/gpu/q4_test_util.h:572:    // start capturing the engine's activations (replaces the engine's dump callback); stop with detach
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/gpu/test_decode.cpp:739:std::unique_ptr<q4::model> load_model(const std::string & variant, std::string & note) {
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/gpu/test_decode.cpp:756:    std::unique_ptr<q4::model> m = load_model(variant, note);
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/gpu/test_decode.cpp:1212:        const std::unique_ptr<q4::model> m = load_model(v, note);
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/gpu/q4t_same_bits.h:2100:        const tiny gguf_run  = s.gguf_run == s.gguf_unit ? tiny() : load_gguf(s, s.gguf_run, "the cases that run the model");
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/gpu/test_elem.cpp:163:std::unique_ptr<q4::model> load_model(const std::string & variant) {
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/gpu/test_elem.cpp:332:        auto m = load_model(variant);
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/gpu/test_gdn.cpp:8://   - gdn_ref      each loadable tiny model (full, split, sparse, wide) through q4::ref_engine over 600 inputs in
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/gpu/test_moe.cpp:1627:    // the four loadable models in F32, and the quantised copies (7.3): their expert tensors mix types (Q3_K_M: Q3_K
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/gpu/test_norm.cpp:281:std::unique_ptr<q4::model> load_model(const std::string & variant) {
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/gpu/test_norm.cpp:659:        auto m = load_model(variant);
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/gpu/test_norm.cpp:913:        auto m = load_model(variant);
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/gpu/test_ple.cpp:571:bool load_tiny_ple(const std::string & variant, std::unique_ptr<q4::model> & keep, tiny_ple & p) {
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/quant/iquant_compare.cpp:138:            const std::unique_ptr<q4::model> m = q4::model::load(model);
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/real_oracle/q4_real_forced.cpp:266:        auto m  = q4::model::load(model_path);
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/real_oracle/q4_real_forced.cpp:267:        std::printf("q4_real_forced: loaded %s in %.1f s (%zu file parts, n_vocab %u)\n", model_path.c_str(),
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/test_dev_step.cpp:9://            every loadable tiny model and on a copy of q4tiny-full whose rope.section_order is "zyxt"
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/test_layout.cpp:9:// scratch directory and run through the loader (src/qwen4moe/q4_model.cpp) and the CPU reference (q4_ref.cpp):
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/test_layout.cpp:598:std::unique_ptr<q4::model> load_logged(const q4::model_files & f, std::vector<std::string> & logged) {
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/test_layout.cpp:1029:        std::printf("  %-64s loads without PLE (logits rel %.3g from the PLE model)\n", "ple.* absent, PLE tensors gone",
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/test_layout.cpp:1718:// checks: what the loader checks of an MTP file and of a PLE table file against the model (plan 2.1b)
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/test_model.cpp:3:// Tests for the Qwen4 model loader (src/qwen4moe/q4_model.cpp).
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/test_model.cpp:4://   test_model                 loads the tiny models in bench/qwen4moe (make them with tools/qwen4/make_tiny_gguf.py);
+/root/private_data/maya/project-maya-l20/tests/qwen4moe/test_os.cpp:258:        { R"("C:\Program Files\Maya\maya-qwen4moe.exe" --serve)", { R"(C:\Program Files\Maya\maya-qwen4moe.exe)", "--serve" } },
+/root/private_data/maya/project-maya-l20/tests/ds4_watchdog_test.cpp:1:// maya-ds4 --serve's watchdog rule (src/ds4/ds4_watchdog.hpp, #539): it fires on a request that stopped moving, never
+/root/private_data/maya/project-maya-l20/tests/ling_unit_test.cpp:271:        EXPECT(!ling::sys::load_restore_file(saved_p, ex_mod, loaded, reason), "reject model_id mismatch");
+/root/private_data/maya/project-maya-l20/tests/mm3_ablate_test.cpp:1:// tests/mm3_ablate_test.cpp - mm3_ablate.hpp's load on synthetic GGUFs (no model, no GPU).
+/root/private_data/maya/project-maya-l20/tools/vision/strata_vision.cpp:5:// rows at the image's pad tokens and gives them their 2-D M-RoPE positions (see --serve GENI in generate.cpp).
+/root/private_data/maya/project-maya-l20/tools/vision/strata_vision.cpp:14:// once, before the model loads, and sizes the memory the model lends the encoder from it.
+/root/private_data/maya/project-maya-l20/tools/vision/strata_vision.cpp:112:        text = llama_model_load_from_file(model.c_str(), mp);
+/root/private_data/maya/project-maya-l20/tools/vision/strata_vision.cpp:150:    // real picture.  The server starts this process before the engine, so the engine sizes its expert cache from
+/root/private_data/maya/project-maya-l20/tools/qwen4/vision/mtmd_oracle.cpp:573:llama_model * load_text_model(const settings & s) {
+/root/private_data/maya/project-maya-l20/tools/qwen4/vision/mtmd_oracle.cpp:579:    llama_model * m = llama_model_load_from_file(s.model.c_str(), mp);
+/root/private_data/maya/project-maya-l20/tools/qwen4/vision/mtmd_oracle.cpp:581:        fail("cannot load '%s'", s.model.c_str());
