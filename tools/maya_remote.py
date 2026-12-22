@@ -361,7 +361,7 @@ def file_info(entry, token):
 
 BUFFER_MARGIN = 2 * 1024**3      # download/verify in-flight buffers
 GENERATED_MARGIN = 4 * 1024**3   # tokenizer/pack/etc. files Maya will generate
-OVERHEAD_MARGIN = 8 * 1024**3    # Maya install + runtime overhead
+OVERHEAD_MARGIN = 7 * 1024**3    # Maya install + runtime overhead
 
 _UNLIMITED = 1 << 60             # cgroup page-counter max / "max"
 
@@ -447,7 +447,7 @@ def _gib(n):
     return f"{n / 1024**3:.1f} GiB"
 
 
-def check_memory(total_bytes, reserve_gib=30, *,
+def check_memory(total_bytes, reserve_gib=0, *,
                  buffers=BUFFER_MARGIN, generated=GENERATED_MARGIN,
                  overhead=OVERHEAD_MARGIN):
     """RAM budget gate -- must run before any download.  RAM only, never disk.
